@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java 后端开发 · 从零到高手</title>
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#c9d1d9;--t2:#8b949e;--accent:#58a6ff;--a2:#f78166;--green:#3fb950;--yellow:#d2991d;--red:#f85149;--purple:#a371f7;--code-bg:#1c2128;--sw:280px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;display:flex}
+#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:24px 16px;z-index:10}
+#sidebar h2{font-size:15px;color:var(--accent);margin-bottom:16px;letter-spacing:.5px}
+#sidebar nav a{display:block;color:var(--t2);text-decoration:none;padding:4px 0;font-size:13px;transition:color .15s}
+#sidebar nav a:hover{color:var(--text)}
+#sidebar nav .pt{color:var(--a2);font-weight:700;font-size:13px;margin-top:18px;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}
+#main{margin-left:var(--sw);padding:48px 64px;max-width:960px;width:100%}
+h1{font-size:2.4em;margin-bottom:8px;color:#fff}
+h1 sub{font-size:.5em;color:var(--t2);display:block;margin-top:4px}
+h2{font-size:1.6em;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:56px;margin-bottom:20px}
+h3{font-size:1.2em;color:var(--green);margin-top:36px;margin-bottom:12px}
+h4{font-size:1em;color:var(--yellow);margin-top:24px;margin-bottom:8px}
+p{margin-bottom:14px}
+ul,ol{margin:0 0 14px 24px}
+li{margin-bottom:6px}
+strong{color:#fff}
+em{color:var(--yellow);font-style:normal}
+code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-size:.9em;font-family:"SF Mono","Fira Code","Cascadia Code",monospace;color:var(--a2)}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:16px 20px;overflow-x:auto;margin-bottom:18px;font-size:.88em}
+pre code{background:none;padding:0;color:var(--text);font-size:inherit}
+.kw{color:#ff7b72}.dt{color:#79c0ff}.fu{color:#d2a8ff}.st{color:#a5d6ff}.co{color:#8b949e}.nu{color:#79c0ff}.pp{color:#ff7b72}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:16px}
+.card.warn{border-left:4px solid var(--yellow)}
+.card.tip{border-left:4px solid var(--green)}
+.card.danger{border-left:4px solid var(--red)}
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-right:6px}
+.badge.easy{background:#1b3a22;color:var(--green)}
+.badge.medium{background:#3a2e0a;color:var(--yellow)}
+.badge.hard{background:#3a1a1a;color:var(--red)}
+.badge.expert{background:#2a1a3a;color:var(--purple)}
+.project-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px}
+.project-card h3{margin-top:0}
+table{width:100%;border-collapse:collapse;margin-bottom:18px}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;font-size:.9em}
+th{background:var(--surface);color:var(--accent)}
+hr{border:none;border-top:1px solid var(--border);margin:40px 0}
+@media(max-width:900px){#sidebar{display:none}#main{margin-left:0;padding:24px}}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+<h2>Java 后端修炼手册</h2>
+<nav>
+<a href="#intro">0. 导言：后端工程师的能力模型</a>
+<div class="pt">第一部分 · Java 语言核心</div>
+<a href="#ch01">1. 环境搭建与 JVM 初识</a>
+<a href="#ch02">2. 数据类型、面向对象基础</a>
+<a href="#ch03">3. 继承、多态、接口</a>
+<a href="#ch04">4. 异常、泛型、注解</a>
+<a href="#ch05">5. 集合框架深入</a>
+<a href="#ch06">6. I/O 与 NIO</a>
+<a href="#ch07">7. 并发编程</a>
+<a href="#ch08">8. JVM 内存模型与 GC</a>
+<div class="pt">第二部分 · Spring 生态</div>
+<a href="#ch09">9. Spring Core / IoC / AOP</a>
+<a href="#ch10">10. Spring MVC &amp; REST API</a>
+<a href="#ch11">11. Spring Boot 自动配置</a>
+<a href="#ch12">12. 数据访问：JPA &amp; MyBatis</a>
+<a href="#ch13">13. Redis 缓存实战</a>
+<a href="#ch14">14. 消息队列：RabbitMQ / Kafka</a>
+<div class="pt">第三部分 · 架构与运维</div>
+<a href="#ch15">15. 微服务与 Spring Cloud</a>
+<a href="#ch16">16. 容器化与 Docker</a>
+<a href="#ch17">17. CI/CD 与测试策略</a>
+<a href="#ch18">18. 性能优化与调优</a>
+<a href="#ch19">19. 安全：认证、授权、OAuth2</a>
+<a href="#ch20">20. 系统设计与项目</a>
+</nav>
+</aside>
+<main id="main">
+
+<h1 id="intro">Java 后端开发 · 从零到高手<sub>从语法到分布式架构的完整路径</sub></h1>
+<div class="card tip">
+<h4>这份讲义的目标</h4>
+<p>把你从「会写 Java 代码」变成<strong>能独立设计并交付生产级后端系统</strong>的工程师。既有扎实的 Java 语言功底，也有 Spring 生态的实战能力，更有分布式系统的架构视野。</p>
+</div>
+
+<h2>后端工程师能力金字塔</h2>
+<table>
+<tr><th>层级</th><th>内容</th><th>阶段</th></tr>
+<tr><td>L1 语言基础</td><td>Java SE、集合、并发、JVM</td><td>第 1-8 章</td></tr>
+<tr><td>L2 框架掌握</td><td>Spring Boot、MyBatis、Redis、MQ</td><td>第 9-14 章</td></tr>
+<tr><td>L3 架构能力</td><td>微服务、容器化、CI/CD、性能</td><td>第 15-19 章</td></tr>
+<tr><td>L4 系统设计</td><td>高并发、高可用、分布式事务</td><td>第 20 章</td></tr>
+</table>
+
+<hr>
+
+<h2 id="ch01">第 1 章 · 环境搭建与 JVM 初识</h2>
+
+<h3>1.1 安装 JDK</h3>
+<pre><code><span class="co"># macOS</span>
+brew install openjdk@21
+
+<span class="co"># 验证</span>
+java --version    <span class="co"># 查看 Java 版本</span>
+javac --version   <span class="co"># 查看编译器版本</span>
+echo $JAVA_HOME   <span class="co"># 确认环境变量</span></code></pre>
+
+<h3>1.2 JVM、JRE、JDK 的关系</h3>
+<table>
+<tr><th>缩写</th><th>全称</th><th>包含什么</th></tr>
+<tr><td>JDK</td><td>Java Development Kit</td><td>JRE + 编译器(javac) + 工具(jdb, jconsole)</td></tr>
+<tr><td>JRE</td><td>Java Runtime Environment</td><td>JVM + 核心类库(rt.jar)</td></tr>
+<tr><td>JVM</td><td>Java Virtual Machine</td><td>执行字节码的虚拟机引擎</td></tr>
+</table>
+
+<h3>1.3 第一个 Spring Boot 程序</h3>
+<pre><code><span class="co">// Application.java</span>
+<span class="kw">package</span> com.example;
+
+<span class="kw">import</span> org.springframework.boot.SpringApplication;
+<span class="kw">import</span> org.springframework.boot.autoconfigure.SpringBootApplication;
+<span class="kw">import</span> org.springframework.web.bind.annotation.*;
+
+<span class="dt">@SpringBootApplication</span>
+<span class="dt">@RestController</span>
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">Application</span> {
+
+    <span class="dt">@GetMapping</span>(<span class="st">"/"</span>)
+    <span class="kw">public</span> String <span class="fu">hello</span>() {
+        <span class="kw">return</span> <span class="st">"Hello, Spring Boot!"</span>;
+    }
+
+    <span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> <span class="fu">main</span>(String[] args) {
+        SpringApplication.<span class="fu">run</span>(Application.class, args);
+    }
+}
+<span class="co">// 运行: mvn spring-boot:run  或  ./mvnw spring-boot:run</span></code></pre>
+
+<div class="card warn"><h4>练习 1-1</h4><p>用 Spring Initializr (start.spring.io) 创建一个项目，添加 Spring Web 依赖，跑起来并访问 <code>http://localhost:8080</code>。</p></div>
+<hr>
+
+<h2 id="ch02">第 2 章 · 数据类型、面向对象基础</h2>
+<h3>2.1 值传递 —— Java 的核心规则</h3>
+<pre><code><span class="co">// Java 永远是值传递（pass-by-value）！</span>
+<span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> <span class="fu">change</span>(<span class="dt">int</span> x, StringBuilder sb) {
+    x = <span class="nu">100</span>;           <span class="co">// 不影响调用方的 x</span>
+    sb.<span class="fu">append</span>(<span class="st">" changed"</span>); <span class="co">// ✅ 修改了同一个对象的内容</span>
+    sb = <span class="kw">new</span> <span class="dt">StringBuilder</span>(<span class="st">"new"</span>); <span class="co">// 不影响调用方的 sb</span>
+}
+
+<span class="co">// 对于对象类型，"值"是引用的拷贝，指向同一个堆对象。</span></code></pre>
+
+<h3>2.2 不可变对象（Immutable）</h3>
+<pre><code><span class="kw">public</span> <span class="kw">final</span> <span class="kw">class</span> <span class="dt">Money</span> {
+    <span class="kw">private</span> <span class="kw">final</span> <span class="dt">BigDecimal</span> amount;
+    <span class="kw">public</span> <span class="fu">Money</span>(<span class="dt">BigDecimal</span> amount) {
+        <span class="kw">this</span>.amount = amount;   <span class="co">// BigDecimal 本身也是不可变的</span>
+    }
+    <span class="kw">public</span> Money <span class="fu">add</span>(Money other) {
+        <span class="kw">return</span> <span class="kw">new</span> <span class="dt">Money</span>(<span class="kw">this</span>.amount.<span class="fu">add</span>(other.amount));
+    }
+    <span class="co">// 没有 setter，线程安全，不需要加锁</span>
+}</code></pre>
+
+<h3>2.3 equals() 与 hashCode() 契约</h3>
+<pre><code><span class="co">// 黄金法则：如果 a.equals(b)，则 a.hashCode() == b.hashCode() 必须成立。</span>
+<span class="co">// 反过来说不成立：hashCode 相同，equals 不一定相同（哈希碰撞）。</span>
+
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">User</span> {
+    <span class="kw">private</span> Long id;
+    <span class="kw">private</span> String name;
+
+    <span class="dt">@Override</span>
+    <span class="kw">public</span> <span class="dt">boolean</span> <span class="fu">equals</span>(Object o) {
+        <span class="kw">if</span> (<span class="kw">this</span> == o) <span class="kw">return</span> <span class="kw">true</span>;
+        <span class="kw">if</span> (!(o <span class="kw">instanceof</span> User)) <span class="kw">return</span> <span class="kw">false</span>;
+        User u = (User) o;
+        <span class="kw">return</span> Objects.<span class="fu">equals</span>(id, u.id) <span class="op">&amp;&amp;</span> Objects.<span class="fu">equals</span>(name, u.name);
+    }
+
+    <span class="dt">@Override</span>
+    <span class="kw">public</span> <span class="dt">int</span> <span class="fu">hashCode</span>() {
+        <span class="kw">return</span> Objects.<span class="fu">hash</span>(id, name);
+    }
+}</code></pre>
+
+<div class="card danger"><h4>练习 2-1</h4><p>写一个 <code>Point</code> 类，正确覆盖 <code>equals</code>/<code>hashCode</code>。然后用 <code>HashSet&lt;Point&gt;</code> 存 10000 个点，验证去重效果。</p></div>
+<hr>
+
+<h2 id="ch03">第 3 章 · 继承、多态、接口</h2>
+<h3>3.1 接口 vs 抽象类</h3>
+<table>
+<tr><th></th><th>接口 (interface)</th><th>抽象类 (abstract class)</th></tr>
+<tr><td>多实现/继承</td><td>可实现多个</td><td>只能继承一个</td></tr>
+<tr><td>构造函数</td><td>无</td><td>有</td></tr>
+<tr><td>字段</td><td>仅 public static final</td><td>可以有实例字段</td></tr>
+<tr><td>方法</td><td>默认 abstract (Java 8+ 可有 default)</td><td>可有抽象方法和具体方法</td></tr>
+<tr><td>使用场景</td><td>定义「能做什么」</td><td>定义「是什么」的骨架</td></tr>
+</table>
+
+<pre><code><span class="co">// 接口：定义能力</span>
+<span class="kw">public</span> <span class="kw">interface</span> <span class="dt">Cacheable</span> {
+    String <span class="fu">cacheKey</span>();
+    <span class="kw">default</span> <span class="dt">long</span> <span class="fu">ttlSeconds</span>() { <span class="kw">return</span> <span class="nu">300</span>; }
+}
+
+<span class="co">// 模板方法模式</span>
+<span class="kw">public</span> <span class="kw">abstract</span> <span class="kw">class</span> <span class="dt">AbstractPaymentService</span> {
+    <span class="kw">public</span> <span class="kw">final</span> PaymentResult <span class="fu">pay</span>(Order order) {
+        <span class="fu">validate</span>(order);     <span class="co">// 1. 校验（子类可覆盖）</span>
+        <span class="fu">doPay</span>(order);        <span class="co">// 2. 支付（子类必须实现）</span>
+        <span class="fu">postProcess</span>(order);  <span class="co">// 3. 后处理（子类可选）</span>
+        <span class="kw">return</span> <span class="fu">buildResult</span>(order);
+    }
+    <span class="kw">protected</span> <span class="kw">abstract</span> <span class="kw">void</span> <span class="fu">doPay</span>(Order order);
+}</code></pre>
+
+<div class="card warn"><h4>练习 3-1</h4><p>用接口和抽象类设计一个「支付系统」：支持微信支付、支付宝支付。共用校验和日志逻辑，差异只在 <code>doPay</code>。</p></div>
+<hr>
+
+<h2 id="ch04">第 4 章 · 异常、泛型、注解</h2>
+<h3>4.1 异常分类</h3>
+<pre><code><span class="co">// Throwable</span>
+<span class="co">//  ├── Error          (JVM 级别，不应捕获：OOM, StackOverflow)</span>
+<span class="co">//  └── Exception</span>
+<span class="co">//       ├── RuntimeException  (unchecked: NPE, IAE, ISE)</span>
+<span class="co">//       └── 其他 Exception     (checked: IOException, SQLException)</span>
+
+<span class="co">// 最佳实践：</span>
+<span class="co">// 1. 业务异常继承 RuntimeException</span>
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">OrderNotFoundException</span> <span class="kw">extends</span> <span class="dt">RuntimeException</span> {
+    <span class="kw">public</span> <span class="fu">OrderNotFoundException</span>(Long id) {
+        <span class="kw">super</span>(<span class="st">"Order not found: "</span> + id);
+    }
+}
+
+<span class="co">// 2. Controller 层统一异常处理</span>
+<span class="dt">@RestControllerAdvice</span>
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">GlobalExceptionHandler</span> {
+    <span class="dt">@ExceptionHandler</span>(OrderNotFoundException.class)
+    <span class="kw">public</span> ResponseEntity<span class="op">&lt;</span>ErrorResponse<span class="op">&gt;</span> <span class="fu">handle</span>(OrderNotFoundException e) {
+        <span class="kw">return</span> ResponseEntity.<span class="fu">status</span>(<span class="nu">404</span>).<span class="fu">body</span>(<span class="kw">new</span> <span class="dt">ErrorResponse</span>(e.<span class="fu">getMessage</span>()));
+    }
+}</code></pre>
+
+<h3>4.2 泛型 —— 型变 (Variance)</h3>
+<pre><code><span class="co">// PECS 原则：Producer Extends, Consumer Super</span>
+<span class="kw">public</span> <span class="kw">void</span> <span class="fu">copy</span>(List<span class="op">&lt;?</span> <span class="kw">extends</span> <span class="dt">Number</span><span class="op">&gt;</span> src, List<span class="op">&lt;?</span> <span class="kw">super</span> <span class="dt">Number</span><span class="op">&gt;</span> dest) {
+    <span class="kw">for</span> (<span class="dt">Number</span> n : src) { dest.<span class="fu">add</span>(n); }
+}
+
+<span class="co">// List&lt;Integer&gt; 是 List&lt;? extends Number&gt; 的子类型（协变）</span>
+<span class="co">// List&lt;Object&gt;  是 List&lt;? super Integer&gt; 的子类型（逆变）</span></code></pre>
+
+<hr>
+
+<h2 id="ch05">第 5 章 · 集合框架深入</h2>
+<table>
+<tr><th>接口</th><th>实现</th><th>特点</th><th>选型场景</th></tr>
+<tr><td><code>List</code></td><td><code>ArrayList</code></td><td>数组，O(1)随机访问</td><td>90% 的场景</td></tr>
+<tr><td><code>List</code></td><td><code>LinkedList</code></td><td>双向链表，O(1)头尾插入</td><td>频繁头插入，当队列用</td></tr>
+<tr><td><code>Map</code></td><td><code>HashMap</code></td><td>哈希表，O(1)</td><td>一般 key-value</td></tr>
+<tr><td><code>Map</code></td><td><code>TreeMap</code></td><td>红黑树，O(log n)，有序</td><td>需要排序</td></tr>
+<tr><td><code>Map</code></td><td><code>ConcurrentHashMap</code></td><td>分段锁，线程安全</td><td>并发场景（不要用 Hashtable）</td></tr>
+<tr><td><code>Set</code></td><td><code>HashSet</code></td><td>基于 HashMap</td><td>去重</td></tr>
+<tr><td><code>Queue</code></td><td><code>ArrayDeque</code></td><td>循环数组</td><td>栈/队列（比 Stack/LinkedList 快）</td></tr>
+<tr><td><code>Queue</code></td><td><code>PriorityQueue</code></td><td>二叉堆</td><td>TopK、任务调度</td></tr>
+</table>
+
+<div class="card tip"><h4>HashMap 工作原理（面试必考）</h4>
+<ol>
+<li>基于数组 + 链表/红黑树（链表长度 ≥8 时树化）</li>
+<li>put 流程：hash(key) → 与 (n-1) 做位与得到桶下标 → 遍历链表/树插入 → 超过负载因子扩容</li>
+<li>扩容：容量翻倍，rehash 每个元素到新位置或 oldCap+旧位置</li>
+<li>JDK 1.7 头插法（死循环 bug），JDK 1.8 改为尾插法</li>
+</ol>
+</div>
+<hr>
+
+<h2 id="ch06">第 6 章 · I/O 与 NIO</h2>
+<pre><code><span class="co">// BIO：每个连接一个线程，阻塞 I/O</span>
+<span class="kw">try</span> (ServerSocket ss = <span class="kw">new</span> <span class="dt">ServerSocket</span>(<span class="nu">8080</span>)) {
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        Socket s = ss.<span class="fu">accept</span>();  <span class="co">// 阻塞等待连接</span>
+        <span class="kw">new</span> <span class="dt">Thread</span>(() <span class="op">-&gt;</span> handle(s)).<span class="fu">start</span>();
+    }
+}
+
+<span class="co">// NIO：单线程管理多个 Channel（I/O 多路复用）</span>
+Selector selector = Selector.<span class="fu">open</span>();
+ServerSocketChannel ssc = ServerSocketChannel.<span class="fu">open</span>();
+ssc.<span class="fu">configureBlocking</span>(<span class="kw">false</span>);
+ssc.<span class="fu">register</span>(selector, SelectionKey.OP_ACCEPT);
+
+<span class="kw">while</span> (<span class="kw">true</span>) {
+    selector.<span class="fu">select</span>();  <span class="co">// 阻塞直到有事件</span>
+    <span class="kw">for</span> (SelectionKey key : selector.<span class="fu">selectedKeys</span>()) {
+        <span class="kw">if</span> (key.<span class="fu">isAcceptable</span>()) { <span class="co">/* 接受连接 */</span> }
+        <span class="kw">if</span> (key.<span class="fu">isReadable</span>())   { <span class="co">/* 读取数据 */</span> }
+    }
+}</code></pre>
+<hr>
+
+<h2 id="ch07">第 7 章 · 并发编程</h2>
+<h3>7.1 synchronized → Lock → Atomic</h3>
+<pre><code><span class="co">// 1. synchronized：最基础的互斥（JVM 内置，自动释放）</span>
+<span class="kw">public</span> <span class="kw">synchronized</span> <span class="kw">void</span> <span class="fu">increment</span>() { count<span class="op">++</span>; }
+
+<span class="co">// 2. ReentrantLock：更灵活（可超时、可中断、公平锁）</span>
+<span class="kw">private</span> <span class="dt">final</span> ReentrantLock lock = <span class="kw">new</span> <span class="dt">ReentrantLock</span>();
+<span class="kw">public</span> <span class="kw">void</span> <span class="fu">safeOp</span>() {
+    lock.<span class="fu">lock</span>();
+    <span class="kw">try</span> { <span class="co">/* critical */</span> } <span class="kw">finally</span> { lock.<span class="fu">unlock</span>(); }
+}
+
+<span class="co">// 3. Atomic：无锁，CAS 自旋</span>
+<span class="kw">private</span> <span class="dt">final</span> AtomicInteger count = <span class="kw">new</span> <span class="dt">AtomicInteger</span>(<span class="nu">0</span>);
+count.<span class="fu">incrementAndGet</span>();  <span class="co">// 原子递增，比 synchronized 快</span></code></pre>
+
+<h3>7.2 线程池 —— 永远不要手动 new Thread</h3>
+<pre><code><span class="co">// ThreadPoolExecutor 核心参数：</span>
+<span class="co">// corePoolSize: 核心线程数（一直存活）</span>
+<span class="co">// maximumPoolSize: 最大线程数</span>
+<span class="co">// keepAliveTime: 非核心线程空闲存活时间</span>
+<span class="co">// workQueue: 任务队列（满了才创建新线程，直到 max）</span>
+<span class="co">// RejectedExecutionHandler: 队列满时的拒绝策略</span>
+
+<span class="dt">ThreadPoolExecutor</span> executor = <span class="kw">new</span> <span class="dt">ThreadPoolExecutor</span>(
+    <span class="nu">4</span>, <span class="nu">8</span>, <span class="nu">60</span>, TimeUnit.SECONDS,
+    <span class="kw">new</span> <span class="dt">LinkedBlockingQueue</span><span class="op">&lt;&gt;</span>(<span class="nu">1000</span>),
+    <span class="kw">new</span> <span class="dt">ThreadPoolExecutor</span>.<span class="fu">CallerRunsPolicy</span>()  <span class="co">// 让调用线程执行</span>
+);
+
+<span class="co">// 更简单的工厂方法：</span>
+ExecutorService pool = Executors.<span class="fu">newFixedThreadPool</span>(<span class="nu">4</span>);
+<span class="co">// ⚠️  生产环境不要用无界队列的 newCachedThreadPool 和 newFixedThreadPool</span></code></pre>
+
+<h3>7.3 CompletableFuture —— 异步编排</h3>
+<pre><code>CompletableFuture<span class="op">&lt;</span>String<span class="op">&gt;</span> f1 = CompletableFuture.<span class="fu">supplyAsync</span>(() <span class="op">-&gt;</span> <span class="fu">queryUser</span>(id));
+CompletableFuture<span class="op">&lt;</span>String<span class="op">&gt;</span> f2 = CompletableFuture.<span class="fu">supplyAsync</span>(() <span class="op">-&gt;</span> <span class="fu">queryOrder</span>(id));
+
+<span class="co">// 两者都完成后合并结果</span>
+String result = f1.<span class="fu">thenCombine</span>(f2, (user, order) <span class="op">-&gt;</span>
+    user + <span class="st">" has order: "</span> + order
+).<span class="fu">get</span>(<span class="nu">3</span>, TimeUnit.SECONDS);</code></pre>
+<hr>
+
+<h2 id="ch08">第 8 章 · JVM 内存模型与 GC</h2>
+<h3>8.1 JVM 运行时数据区</h3>
+<pre><code>
+┌──────────────────────────────────┐
+│          JVM 进程                  │
+│  ┌──────────┐  ┌───────────────┐ │
+│  │ 程序计数器 │  │   虚拟机栈     │ │
+│  │ (线程私有) │  │ (线程私有)     │ │
+│  ├──────────┤  │ - Stack Frame │ │
+│  │ 本地方法栈 │  │   (每个方法)   │ │
+│  │ (线程私有) │  └───────────────┘ │
+│  └──────────┘                    │
+│  ┌─────────────────────────────┐ │
+│  │           堆 (Heap)          │ │  ← GC 的主要战场
+│  │   年轻代(Eden+S0+S1)         │ │
+│  │   老年代(Old Gen)            │ │
+│  │   元空间(Metaspace) ← 方法区  │ │  ← 类元数据、常量池
+│  └─────────────────────────────┘ │
+└──────────────────────────────────┘</code></pre>
+
+<h3>8.2 GC 算法与收集器</h3>
+<table>
+<tr><th>收集器</th><th>算法</th><th>特点</th><th>适用</th></tr>
+<tr><td>Serial</td><td>标记-复制 / 标记-整理</td><td>单线程，STW</td><td>小型应用</td></tr>
+<tr><td>Parallel</td><td>同上，多线程</td><td>吞吐量优先</td><td>批处理</td></tr>
+<tr><td>G1</td><td>分区 + 并发标记</td><td>可控 STW（JDK 9+ 默认）</td><td>中大堆 (4G+)</td></tr>
+<tr><td>ZGC</td><td>染色指针 + 并发</td><td>亚毫秒 STW（JDK 15+）</td><td>超大堆 + 低延迟</td></tr>
+</table>
+
+<div class="card warn"><h4>练习 8-1</h4><p>用 <code>jstat -gc &lt;pid&gt; 1000</code> 监控一个 Spring Boot 应用，观察 Eden、Survivor、Old 区的变化。手动触发一次 Full GC：<code>jcmd &lt;pid&gt; GC.run</code>。</p></div>
+<hr>
+
+<h2 id="ch09">第 9 章 · Spring Core / IoC / AOP</h2>
+<h3>9.1 IoC 容器本质</h3>
+<pre><code><span class="co">// 没有 IoC：你自己管理依赖</span>
+UserService svc = <span class="kw">new</span> <span class="dt">UserService</span>(<span class="kw">new</span> <span class="dt">UserRepository</span>(<span class="kw">new</span> <span class="dt">DataSource</span>(...)));
+
+<span class="co">// 有 IoC：容器帮你注入</span>
+<span class="dt">@Service</span>
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">UserService</span> {
+    <span class="kw">private</span> <span class="kw">final</span> UserRepository repo;
+    <span class="kw">public</span> <span class="fu">UserService</span>(UserRepository repo) { <span class="kw">this</span>.repo = repo; }  <span class="co">// 构造器注入</span>
+}
+<span class="co">// Spring 自动创建 DataSource → UserRepository → UserService 的依赖链</span></code></pre>
+
+<h3>9.2 AOP 原理</h3>
+<p>Spring AOP 基于<strong>动态代理</strong>：</p>
+<ul><li>有接口 → JDK 动态代理（<code>Proxy.newProxyInstance</code>）</li>
+<li>无接口 → CGLIB 代理（生成子类）</li></ul>
+<pre><code><span class="dt">@Aspect</span>
+<span class="dt">@Component</span>
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">LoggingAspect</span> {
+    <span class="dt">@Around</span>(<span class="st">"@annotation(com.example.Timed)"</span>)
+    <span class="kw">public</span> Object <span class="fu">logTime</span>(ProceedingJoinPoint pjp) <span class="kw">throws</span> Throwable {
+        <span class="dt">long</span> start = System.<span class="fu">nanoTime</span>();
+        Object result = pjp.<span class="fu">proceed</span>();
+        log.<span class="fu">info</span>(<span class="st">"{} took {} ns"</span>, pjp.<span class="fu">getSignature</span>(), System.<span class="fu">nanoTime</span>() <span class="op">-</span> start);
+        <span class="kw">return</span> result;
+    }
+}</code></pre>
+<hr>
+
+<h2 id="ch10">第 10 章 · Spring MVC &amp; REST API</h2>
+<pre><code><span class="dt">@RestController</span>
+<span class="dt">@RequestMapping</span>(<span class="st">"/api/users"</span>)
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">UserController</span> {
+
+    <span class="dt">@GetMapping</span>(<span class="st">"/{id}"</span>)
+    <span class="kw">public</span> ResponseEntity<span class="op">&lt;</span>UserDto<span class="op">&gt;</span> <span class="fu">getUser</span>(<span class="dt">@PathVariable</span> Long id) {
+        <span class="kw">return</span> userService.<span class="fu">findById</span>(id)
+            .<span class="fu">map</span>(ResponseEntity::ok)
+            .<span class="fu">orElse</span>(ResponseEntity.<span class="fu">notFound</span>().<span class="fu">build</span>());
+    }
+
+    <span class="dt">@PostMapping</span>
+    <span class="kw">public</span> ResponseEntity<span class="op">&lt;</span>UserDto<span class="op">&gt;</span> <span class="fu">create</span>(<span class="dt">@Valid</span> <span class="dt">@RequestBody</span> CreateUserRequest req) {
+        <span class="kw">return</span> ResponseEntity.<span class="fu">status</span>(<span class="nu">201</span>).<span class="fu">body</span>(userService.<span class="fu">create</span>(req));
+    }
+}
+
+<span class="co">// 统一响应格式</span>
+<span class="kw">public</span> <span class="kw">record</span> <span class="dt">ApiResponse</span><span class="op">&lt;</span>T<span class="op">&gt;</span>(<span class="dt">int</span> code, String message, T data) {}</code></pre>
+
+<div class="card tip"><h4>RESTful 设计原则</h4>
+<ul>
+<li>用名词复数：<code>/api/users</code> 而不是 <code>/api/getUsers</code></li>
+<li>HTTP 方法表达动作：GET(查) POST(增) PUT(全量更新) PATCH(部分更新) DELETE(删)</li>
+<li>嵌套资源：<code>/api/users/{id}/orders</code>（不要超过 2 层）</li>
+<li>分页：<code>?page=0&amp;size=20&amp;sort=createdAt,desc</code></li>
+</ul>
+</div>
+<hr>
+
+<h2 id="ch11">第 11 章 · Spring Boot 自动配置</h2>
+<pre><code><span class="co">// @SpringBootApplication = @Configuration + @EnableAutoConfiguration + @ComponentScan</span>
+<span class="co">// 自动配置核心：spring-boot-autoconfigure.jar 中 META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports</span>
+
+<span class="co">// 自定义自动配置：</span>
+<span class="dt">@Configuration</span>
+<span class="dt">@ConditionalOnClass</span>(RedisTemplate.class)
+<span class="dt">@ConditionalOnMissingBean</span>(RedisTemplate.class)
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">RedisAutoConfiguration</span> {
+    <span class="dt">@Bean</span>
+    <span class="kw">public</span> RedisTemplate<span class="op">&lt;</span>String, Object<span class="op">&gt;</span> <span class="fu">redisTemplate</span>(RedisConnectionFactory factory) {
+        <span class="co">/* ... */</span>
+    }
+}</code></pre>
+<hr>
+
+<h2 id="ch12">第 12 章 · 数据访问：JPA &amp; MyBatis</h2>
+<pre><code><span class="co">// Spring Data JPA：声明式查询</span>
+<span class="kw">public</span> <span class="kw">interface</span> <span class="dt">UserRepository</span> <span class="kw">extends</span> <span class="dt">JpaRepository</span><span class="op">&lt;</span>User, Long<span class="op">&gt;</span> {
+    Optional<span class="op">&lt;</span>User<span class="op">&gt;</span> <span class="fu">findByEmail</span>(String email);
+
+    <span class="dt">@Query</span>(<span class="st">"SELECT u FROM User u WHERE u.createdAt &gt; :since"</span>)
+    List<span class="op">&lt;</span>User<span class="op">&gt;</span> <span class="fu">findRecentUsers</span>(<span class="dt">@Param</span>(<span class="st">"since"</span>) LocalDateTime since);
+}
+
+<span class="co">// MyBatis：SQL 在 XML 中，灵活度最高</span>
+<span class="co">// UserMapper.xml:</span>
+<span class="co">// &lt;select id="findByCondition" resultType="User"&gt;</span>
+<span class="co">//     SELECT * FROM users WHERE 1=1</span>
+<span class="co">//     &lt;if test="name != null"&gt;AND name = #{name}&lt;/if&gt;</span>
+<span class="co">// &lt;/select&gt;</span></code></pre>
+
+<div class="card tip"><h4>选型建议</h4><ul>
+<li><strong>JPA</strong>：适合 OLTP，CRUD 多、查询简单、对象关系映射清晰</li>
+<li><strong>MyBatis</strong>：适合复杂报表、多表关联、需要精细控制 SQL</li>
+<li><strong>JDBC Template</strong>：简单场景，不需要 ORM</li>
+<li>实际项目中常<strong>混用 JPA + MyBatis</strong></li>
+</ul></div>
+<hr>
+
+<h2 id="ch13">第 13 章 · Redis 缓存实战</h2>
+<pre><code><span class="co">// 缓存穿透：查一个不存在的数据 → 缓存 null 值（短 TTL）或布隆过滤器</span>
+<span class="co">// 缓存击穿：热点 key 过期 → 互斥锁 / "永远不过期" + 异步更新</span>
+<span class="co">// 缓存雪崩：大量 key 同时过期 → TTL 加随机值</span>
+<span class="co">// 缓存一致性：先更新 DB 再删缓存 (Cache Aside)</span>
+
+<span class="kw">public</span> User <span class="fu">getUser</span>(Long id) {
+    String key = <span class="st">"user:"</span> + id;
+    User user = redisTemplate.<span class="fu">opsForValue</span>().<span class="fu">get</span>(key);
+    <span class="kw">if</span> (user <span class="op">!=</span> <span class="kw">null</span>) <span class="kw">return</span> user;
+
+    user = userRepository.<span class="fu">findById</span>(id).<span class="fu">orElse</span>(<span class="kw">null</span>);
+    <span class="kw">if</span> (user <span class="op">!=</span> <span class="kw">null</span>) {
+        redisTemplate.<span class="fu">opsForValue</span>().<span class="fu">set</span>(key, user, <span class="nu">30</span> <span class="op">+</span> ThreadLocalRandom.<span class="fu">current</span>().<span class="fu">nextInt</span>(<span class="nu">10</span>), TimeUnit.MINUTES);
+    }
+    <span class="kw">return</span> user;
+}</code></pre>
+<hr>
+
+<h2 id="ch14">第 14 章 · 消息队列</h2>
+<table>
+<tr><th>MQ</th><th>吞吐量</th><th>延迟</th><th>场景</th></tr>
+<tr><td>RabbitMQ</td><td>万级/秒</td><td>微秒级</td><td>业务解耦、延迟队列（死信）</td></tr>
+<tr><td>Kafka</td><td>百万级/秒</td><td>毫秒级</td><td>日志、流处理、事件溯源</td></tr>
+<tr><td>RocketMQ</td><td>十万级/秒</td><td>毫秒级</td><td>金融级可靠性、事务消息</td></tr>
+</table>
+
+<pre><code><span class="co">// Kafka 生产者关键配置</span>
+props.<span class="fu">put</span>(<span class="st">"acks"</span>, <span class="st">"all"</span>);                    <span class="co">// 所有副本确认才返回</span>
+props.<span class="fu">put</span>(<span class="st">"enable.idempotence"</span>, <span class="kw">true</span>);    <span class="co">// 幂等性：防止重复发送</span>
+props.<span class="fu">put</span>(<span class="st">"max.in.flight.requests.per.connection"</span>, <span class="nu">5</span>);
+props.<span class="fu">put</span>(<span class="st">"compression.type"</span>, <span class="st">"lz4"</span>);      <span class="co">// 压缩</span></code></pre>
+<hr>
+
+<h2 id="ch15">第 15 章 · 微服务与 Spring Cloud</h2>
+<pre><code>
+┌──────────┐    ┌──────────┐    ┌──────────────┐
+│  Gateway  │───▶│ Service A │───▶│ Nacos/Eureka │  (服务注册)
+│ (入口路由) │    └──────────┘    └──────────────┘
+└──────────┘    ┌──────────┐    ┌──────────────┐
+                │ Service B │───▶│  Config Server│  (配置中心)
+                └──────────┘    └──────────────┘
+    ┌──────────┐
+    │ Sentinel │   (限流降级)
+    └──────────┘
+    ┌──────────┐
+    │  Seata   │   (分布式事务)
+    └──────────┘</code></pre>
+
+<h3>服务间调用：Feign + Sentinel 降级</h3>
+<pre><code><span class="dt">@FeignClient</span>(name = <span class="st">"order-service"</span>, fallback = OrderClientFallback.class)
+<span class="kw">public</span> <span class="kw">interface</span> <span class="dt">OrderClient</span> {
+    <span class="dt">@GetMapping</span>(<span class="st">"/api/orders/{id}"</span>)
+    OrderDto <span class="fu">getOrder</span>(<span class="dt">@PathVariable</span> Long id);
+}
+
+<span class="dt">@Component</span>
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">OrderClientFallback</span> <span class="kw">implements</span> <span class="dt">OrderClient</span> {
+    <span class="kw">public</span> OrderDto <span class="fu">getOrder</span>(Long id) { <span class="kw">return</span> <span class="kw">new</span> <span class="dt">OrderDto</span>(); <span class="co">/* 降级数据 */</span> }
+}</code></pre>
+<hr>
+
+<h2 id="ch16">第 16 章 · 容器化与 Docker</h2>
+<pre><code><span class="co"># Dockerfile — 多阶段构建</span>
+<span class="pp">FROM</span> eclipse-temurin:<span class="nu">21</span>-jdk-alpine AS builder
+<span class="pp">WORKDIR</span> /app
+<span class="pp">COPY</span> pom.xml mvnw ./
+<span class="pp">COPY</span> .mvn .mvn
+<span class="pp">RUN</span> ./mvnw dependency:go-offline
+<span class="pp">COPY</span> src src
+<span class="pp">RUN</span> ./mvnw package -DskipTests
+
+<span class="pp">FROM</span> eclipse-temurin:<span class="nu">21</span>-jre-alpine
+<span class="pp">WORKDIR</span> /app
+<span class="pp">COPY</span> --from=builder /app/target/<span class="op">*</span>.jar app.jar
+<span class="pp">EXPOSE</span> <span class="nu">8080</span>
+<span class="pp">ENTRYPOINT</span> [<span class="st">"java"</span>, <span class="st">"-XX:+UseZGC"</span>, <span class="st">"-jar"</span>, <span class="st">"app.jar"</span>]
+
+<span class="co"># docker-compose.yml</span>
+<span class="kw">services:</span>
+  <span class="kw">app:</span>
+    <span class="kw">build:</span> .
+    <span class="kw">ports:</span> <span class="st">"8080:8080"</span>
+    <span class="kw">depends_on:</span>
+      <span class="kw">-</span> db
+      <span class="kw">-</span> redis
+  <span class="kw">db:</span>
+    <span class="kw">image:</span> postgres:<span class="nu">16</span>-alpine
+    <span class="kw">environment:</span>
+      <span class="kw">POSTGRES_DB:</span> myapp</code></pre>
+<hr>
+
+<h2 id="ch17">第 17 章 · CI/CD 与测试策略</h2>
+<h3>测试金字塔</h3>
+<table>
+<tr><th>层级</th><th>范围</th><th>工具</th><th>占比</th></tr>
+<tr><td>单元测试</td><td>单个方法/类</td><td>JUnit 5 + Mockito</td><td>70%</td></tr>
+<tr><td>集成测试</td><td>模块间交互</td><td>@SpringBootTest + Testcontainers</td><td>20%</td></tr>
+<tr><td>E2E 测试</td><td>完整用户流程</td><td>Selenium / Playwright</td><td>10%</td></tr>
+</table>
+
+<pre><code><span class="co">// 单元测试示例</span>
+<span class="dt">@ExtendWith</span>(MockitoExtension.class)
+<span class="kw">class</span> <span class="dt">UserServiceTest</span> {
+    <span class="dt">@Mock</span> UserRepository repo;
+    <span class="dt">@InjectMocks</span> UserService svc;
+
+    <span class="dt">@Test</span>
+    <span class="kw">void</span> <span class="fu">shouldReturnUser</span>() {
+        <span class="fu">when</span>(repo.<span class="fu">findById</span>(<span class="nu">1L</span>)).<span class="fu">thenReturn</span>(Optional.<span class="fu">of</span>(<span class="kw">new</span> <span class="dt">User</span>(<span class="st">"Alice"</span>)));
+        <span class="fu">assertEquals</span>(<span class="st">"Alice"</span>, svc.<span class="fu">getUser</span>(<span class="nu">1L</span>).<span class="fu">getName</span>());
+    }
+}</code></pre>
+<hr>
+
+<h2 id="ch18">第 18 章 · 性能优化与调优</h2>
+<h3>常见性能瓶颈与对策</h3>
+<table>
+<tr><th>瓶颈</th><th>工具</th><th>对策</th></tr>
+<tr><td>慢 SQL</td><td>Druid / 慢查询日志</td><td>加索引、优化 SQL、读写分离</td></tr>
+<tr><td>接口慢</td><td>Skywalking / Arthas</td><td>缓存、异步化、并行调用</td></tr>
+<tr><td>GC 频繁</td><td>jstat / GC 日志 / async-profiler</td><td>调 Java 堆大小、换 GC 收集器</td></tr>
+<tr><td>线程池满</td><td>jstack / thread dump</td><td>隔离线程池、限流、扩容</td></tr>
+<tr><td>连接池耗尽</td><td>HikariCP metrics</td><td>调大连接数、检查连接泄漏</td></tr>
+</table>
+
+<pre><code><span class="co"># 生成线程 dump（排查死锁、线程阻塞）</span>
+jstack <span class="op">&lt;</span>pid<span class="op">&gt;</span> <span class="op">&gt;</span> thread.dump
+
+<span class="co"># 生成堆 dump（排查内存泄漏）</span>
+jmap -dump:live,format=b,file=heap.hprof <span class="op">&lt;</span>pid<span class="op">&gt;</span>
+<span class="co"># 然后用 Eclipse MAT 或 JProfiler 分析</span></code></pre>
+<hr>
+
+<h2 id="ch19">第 19 章 · 安全：认证、授权、OAuth2</h2>
+<pre><code><span class="co">// Spring Security + JWT 认证流程：</span>
+<span class="co">// 1. 用户登录 → 服务端验证密码 → 返回 access_token (JWT) + refresh_token</span>
+<span class="co">// 2. 后续请求带 Authorization: Bearer &lt;access_token&gt;</span>
+<span class="co">// 3. access_token 过期 → 用 refresh_token 换新的</span>
+
+<span class="dt">@Configuration</span>
+<span class="dt">@EnableWebSecurity</span>
+<span class="kw">public</span> <span class="kw">class</span> <span class="dt">SecurityConfig</span> {
+    <span class="dt">@Bean</span>
+    <span class="kw">public</span> SecurityFilterChain <span class="fu">filterChain</span>(HttpSecurity http) <span class="kw">throws</span> Exception {
+        http.<span class="fu">csrf</span>(AbstractHttpConfigurer::disable)
+            .<span class="fu">authorizeHttpRequests</span>(auth <span class="op">-&gt;</span>
+                auth.<span class="fu">requestMatchers</span>(<span class="st">"/api/auth/**"</span>).<span class="fu">permitAll</span>()
+                    .<span class="fu">requestMatchers</span>(<span class="st">"/api/admin/**"</span>).<span class="fu">hasRole</span>(<span class="st">"ADMIN"</span>)
+                    .<span class="fu">anyRequest</span>().<span class="fu">authenticated</span>()
+            ).<span class="fu">sessionManagement</span>(s <span class="op">-&gt;</span> s.<span class="fu">sessionCreationPolicy</span>(STATELESS));
+        <span class="kw">return</span> http.<span class="fu">build</span>();
+    }
+}</code></pre>
+<hr>
+
+<h2 id="ch20">第 20 章 · 系统设计与项目路线图</h2>
+
+<div class="project-card"><h3>项目 1：RESTful CRUD API <span class="badge easy">入门</span></h3>
+<p>用户管理系统：Spring Boot + JPA + Validation + 全局异常处理 + 分页 + Swagger 文档。</p></div>
+
+<div class="project-card"><h3>项目 2：短链接服务 <span class="badge easy">入门</span></h3>
+<p>核心：发号器（Snowflake / 自增ID → Base62）+ 302 重定向。附加：访问统计、过期清理。</p></div>
+
+<div class="project-card"><h3>项目 3：博客系统 <span class="badge medium">进阶</span></h3>
+<p>Spring Boot + MyBatis + Redis（热门文章缓存）+ Markdown 渲染 + RBAC 权限 + 文件上传。</p></div>
+
+<div class="project-card"><h3>项目 4：秒杀系统 <span class="badge hard">高级</span></h3>
+<p>核心挑战：超卖、高并发。方案：Redis 预减库存 + 消息队列异步下单 + 限流（令牌桶/漏桶）+ 降级。</p></div>
+
+<div class="project-card"><h3>项目 5：微服务电商平台 <span class="badge expert">专家</span></h3>
+<p>Spring Cloud 微服务体系：Gateway + Nacos + Feign + Sentinel + Seata + ELK 日志 + Prometheus 监控。</p></div>
+
+<div style="background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent);margin-top:0;">Java 后端的学习没有终点</h3>
+<p>框架会过时，但理解<strong>JVM 如何工作、并发如何安全、分布式系统如何容错</strong>的能力永远不会过时。</p>
+<p>保持写代码、保持读源码、保持对系统的好奇心。</p>
+</div>
+
+</main></body></html>

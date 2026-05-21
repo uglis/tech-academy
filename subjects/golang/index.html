@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Go 语言 · 从零到精通</title>
+<style>:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#c9d1d9;--t2:#8b949e;--accent:#58a6ff;--a2:#f78166;--green:#3fb950;--yellow:#d2991d;--red:#f85149;--purple:#a371f7;--code-bg:#1c2128;--sw:280px}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;display:flex}#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:24px 16px;z-index:10}#sidebar h2{font-size:15px;color:var(--accent);margin-bottom:16px}#sidebar nav a{display:block;color:var(--t2);text-decoration:none;padding:4px 0;font-size:13px}#sidebar nav a:hover{color:var(--text)}#sidebar nav .pt{color:var(--a2);font-weight:700;font-size:13px;margin-top:18px;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}#main{margin-left:var(--sw);padding:48px 64px;max-width:960px;width:100%}h1{font-size:2.4em;margin-bottom:8px;color:#fff}h1 sub{font-size:.5em;color:var(--t2);display:block;margin-top:4px}h2{font-size:1.6em;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:56px;margin-bottom:20px}h3{font-size:1.2em;color:var(--green);margin-top:36px;margin-bottom:12px}h4{font-size:1em;color:var(--yellow);margin-top:24px;margin-bottom:8px}p{margin-bottom:14px}ul,ol{margin:0 0 14px 24px}li{margin-bottom:6px}strong{color:#fff}em{color:var(--yellow);font-style:normal}code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-size:.9em;font-family:"SF Mono","Fira Code",monospace;color:var(--a2)}pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:16px 20px;overflow-x:auto;margin-bottom:18px;font-size:.88em;white-space:pre-wrap}pre code{background:none;padding:0;color:var(--text);font-size:inherit}.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:16px}.card.warn{border-left:4px solid var(--yellow)}.card.tip{border-left:4px solid var(--green)}.card.danger{border-left:4px solid var(--red)}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-right:6px}.badge.easy{background:#1b3a22;color:var(--green)}.badge.medium{background:#3a2e0a;color:var(--yellow)}.badge.hard{background:#3a1a1a;color:var(--red)}.badge.expert{background:#2a1a3a;color:var(--purple)}.project-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px}.project-card h3{margin-top:0}table{width:100%;border-collapse:collapse;margin-bottom:18px}th,td{border:1px solid var(--border);padding:8px 12px;font-size:.9em}th{background:var(--surface);color:var(--accent)}hr{border:none;border-top:1px solid var(--border);margin:40px 0}@media(max-width:900px){#sidebar{display:none}#main{margin-left:0;padding:24px}}</style></head><body>
+<aside id="sidebar"><h2>Go 语言修炼手册</h2><nav>
+<a href="#intro">0. 导言：Go 的设计哲学</a>
+<div class="pt">第一部分 · 语言核心</div>
+<a href="#ch01">1. 类型系统与零值</a>
+<a href="#ch02">2. 切片、映射、字符串</a>
+<a href="#ch03">3. 方法、接口、类型断言</a>
+<a href="#ch04">4. 错误处理范式</a>
+<div class="pt">第二部分 · 并发</div>
+<a href="#ch05">5. Goroutine 与调度器</a>
+<a href="#ch06">6. Channel 与 select</a>
+<a href="#ch07">7. 并发模式</a>
+<a href="#ch08">8. sync 包与原子操作</a>
+<div class="pt">第三部分 · 工程</div>
+<a href="#ch09">9. 模块与包管理</a>
+<a href="#ch10">10. 测试与基准测试</a>
+<a href="#ch11">11. 标准库精选</a>
+<a href="#ch12">12. 性能分析与 pprof</a>
+<a href="#ch13">13. HTTP 服务与中间件</a>
+<a href="#projects">项目路线图</a>
+</nav></aside>
+<main id="main">
+<h1 id="intro">Go 语言 · 从零到精通<sub>简洁、并发、高效</sub></h1>
+<div class="card tip"><h4>Go 的设计哲学</h4><p>Go 是 Google 为了解决「大规模软件工程」问题设计的：<strong>编译快、部署简单、并发是语言内置的一等公民</strong>。它刻意不提供继承、泛型(1.18 才加入)、异常等特性，追求的是<strong>少即是多</strong>——让团队里每个人都能读懂所有人的代码。</p></div>
+<hr>
+
+<h2 id="ch01">第 1 章 · 类型系统与零值</h2>
+<pre><code>
+<span class="co">// Go 的类型系统：</span>
+<span class="co">// - 静态类型 + 类型推断 (:=)</span>
+<span class="co">// - 没有隐式类型转换 (int 和 int32 是不同类型)</span>
+<span class="co">// - 零值机制：所有变量都有默认值，没有「未初始化」的概念</span>
+
+<span class="kw">var</span> a <span class="dt">int</span>        <span class="co">// 0</span>
+<span class="kw">var</span> b <span class="dt">float64</span>   <span class="co">// 0.0</span>
+<span class="kw">var</span> c <span class="dt">string</span>    <span class="co">// ""</span>
+<span class="kw">var</span> d <span class="dt">bool</span>      <span class="co">// false</span>
+<span class="kw">var</span> e <span class="op">*</span><span class="dt">int</span>      <span class="co">// nil</span>
+<span class="kw">var</span> f []<span class="dt">int</span>     <span class="co">// nil (但 len(f) == 0 是合法的)</span>
+<span class="kw">var</span> g <span class="kw">map</span>[<span class="dt">string</span>]<span class="dt">int</span>  <span class="co">// nil (但 g["key"] = 1 会 panic!)</span>
+
+<span class="co">// 常量: 无类型常量 (untyped constant) 有极高的精度</span>
+<span class="kw">const</span> (
+    Pi  = <span class="nu">3.14159265358979323846264338327950288419716939937510</span>
+    Max = <span class="nu">1</span> <span class="op">&lt;&lt;</span> <span class="nu">100</span>  <span class="co">// 编译期计算，任意精度</span>
+)</code></pre>
+
+<h3>指针——简化版的 C 指针</h3>
+<pre><code>
+<span class="co">// 没有指针算术！不能 &amp;p + 1</span>
+<span class="co">// 零值是 nil，不需要 NULL 宏</span>
+<span class="co">// 用 * 声明指针类型，用 &amp; 取地址，用 * 解引用</span>
+
+x := <span class="nu">42</span>
+p := <span class="op">&amp;</span>x
+<span class="op">*</span>p = <span class="nu">100</span>  <span class="co">// 通过指针修改原值</span>
+
+<span class="co">// new vs make</span>
+<span class="co">// new(T): 分配 T 类型的零值，返回 *T</span>
+<span class="co">// make(T, ...): 仅用于 slice/map/chan，返回 T (不是指针)</span></code></pre>
+<hr>
+
+<h2 id="ch02">第 2 章 · 切片、映射、字符串</h2>
+<h3>2.1 Slice = 指针 + 长度 + 容量</h3>
+<pre><code>
+<span class="co">// slice 底层是一个 struct { ptr, len, cap }</span>
+s := <span class="fu">make</span>([]<span class="dt">int</span>, <span class="nu">3</span>, <span class="nu">5</span>)  <span class="co">// len=3, cap=5, 前 3 个位置是 0</span>
+
+s = <span class="fu">append</span>(s, <span class="nu">4</span>, <span class="nu">5</span>)  <span class="co">// len=5, cap=5</span>
+s = <span class="fu">append</span>(s, <span class="nu">6</span>)     <span class="co">// 超过 cap，扩容！新 cap = 5*2 = 10 (roughly)</span>
+
+<span class="co">// append 的经典陷阱：</span>
+a := []<span class="dt">int</span>{<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>}
+b := <span class="fu">append</span>(a, <span class="nu">4</span>)  <span class="co">// 如果 a 的 cap 够，b 和 a 共享底层数组！</span>
+b[<span class="nu">0</span>] = <span class="nu">99</span>            <span class="co">// a[0] 也变成 99！</span>
+
+<span class="co">// 切片操作 s[low:high:max] —— 三索引控制 cap</span>
+t := s[<span class="nu">1</span>:<span class="nu">3</span>:<span class="nu">4</span>]  <span class="co">// len=2, cap=3 (从原数组位置 1 开始，最多扩到位置 3)</span></code></pre>
+
+<h3>2.2 Map 与并发安全</h3>
+<pre><code>
+<span class="co">// map 不是并发安全的！并发读写会直接 crash (fatal error)</span>
+<span class="co">// 需要并发访问时用 sync.Map 或 mutex + map</span>
+
+<span class="co">// 检查 key 是否存在</span>
+v, ok := m[<span class="st">"key"</span>]
+<span class="kw">if</span> <span class="op">!</span>ok {
+    <span class="co">// key 不存在</span>
+}
+
+<span class="co">// 遍历 map 的顺序是<strong>随机的</strong>(故意的——防止依赖 map 遍历顺序的 bug)</span></code></pre>
+<hr>
+
+<h2 id="ch03">第 3 章 · 方法、接口、类型断言</h2>
+<pre><code>
+<span class="co">// Go 的「面向对象」不是基于类的，而是基于组合和接口的。</span>
+
+<span class="kw">type</span> Dog <span class="kw">struct</span> { Name <span class="dt">string</span> }
+
+<span class="co">// 值接收者 vs 指针接收者</span>
+<span class="kw">func</span> (d Dog) <span class="fu">Speak</span>() <span class="dt">string</span>  { <span class="kw">return</span> <span class="st">"Woof"</span> }  <span class="co">// 不修改原值</span>
+<span class="kw">func</span> (d <span class="op">*</span>Dog) <span class="fu">SetName</span>(n <span class="dt">string</span>) { d.Name = n }       <span class="co">// 修改原值</span>
+
+<span class="co">// 接口：隐式实现 (不需要 declare implements)</span>
+<span class="kw">type</span> Speaker <span class="kw">interface</span> {
+    <span class="fu">Speak</span>() <span class="dt">string</span>
+}
+<span class="co">// Dog 自动实现了 Speaker，不需要显式声明</span>
+<span class="kw">var</span> s Speaker = Dog{<span class="st">"Rex"</span>}
+
+<span class="co">// 空接口 interface{} = any (Go 1.18+)</span>
+<span class="co">// 可以接收任何类型——Go 的泛型之前</span></code></pre>
+
+<h3>类型断言与类型 switch</h3>
+<pre><code>
+<span class="kw">var</span> v <span class="kw">interface</span>{} = <span class="st">"hello"</span>
+s, ok := v.(<span class="dt">string</span>)  <span class="co">// ok=true, s="hello"</span>
+i, ok := v.(<span class="dt">int</span>)     <span class="co">// ok=false, i=0 (安全)</span>
+
+<span class="kw">switch</span> val := v.(<span class="kw">type</span>) {
+<span class="kw">case</span> <span class="dt">string</span>:  fmt.<span class="fu">Println</span>(<span class="st">"string:"</span>, val)
+<span class="kw">case</span> <span class="dt">int</span>:     fmt.<span class="fu">Println</span>(<span class="st">"int:"</span>, val)
+<span class="kw">default</span>:      fmt.<span class="fu">Println</span>(<span class="st">"unknown"</span>)
+}</code></pre>
+<hr>
+
+<h2 id="ch04">第 4 章 · 错误处理范式</h2>
+<pre><code>
+<span class="co">// Go 没有 try/catch。错误是返回值。</span>
+<span class="co">// 这是 Go 最受争议也是最有特色的设计。</span>
+
+f, err := os.<span class="fu">Open</span>(<span class="st">"file.txt"</span>)
+<span class="kw">if</span> err <span class="op">!=</span> <span class="kw">nil</span> {
+    <span class="kw">return</span> fmt.<span class="fu">Errorf</span>(<span class="st">"open file: %w"</span>, err)  <span class="co">// %w 包装原错误</span>
+}
+<span class="kw">defer</span> f.<span class="fu">Close</span>()
+
+<span class="co">// 错误包装与解包 (Go 1.13+)</span>
+<span class="kw">var</span> myErr MyError
+<span class="kw">if</span> errors.<span class="fu">As</span>(err, <span class="op">&amp;</span>myErr) { ... }  <span class="co">// 类型匹配</span>
+<span class="kw">if</span> errors.<span class="fu">Is</span>(err, os.ErrNotExist) { ... }  <span class="co">// sentinel error 匹配</span>
+
+<span class="co">// panic 和 recover</span>
+<span class="co">// panic: 程序异常 (类似 throw)，沿调用栈向上传播</span>
+<span class="co">// recover: 只能在 defer 中捕获 panic</span>
+<span class="co">// 规则：不要用 panic 做控制流；只用于真正的不可恢复错误</span></code></pre>
+<hr>
+
+<h2 id="ch05">第 5 章 · Goroutine 与调度器</h2>
+<div class="card tip"><h4>Goroutine 不是线程</h4><p>goroutine 是 Go 运行时管理的<strong>用户态轻量级线程</strong>。它运行在内核线程之上，由 Go 调度器 (GMP 模型) 管理。创建一个 goroutine 只需 ~2KB 栈空间（线程需要 ~1MB），所以你可以在一个程序里跑百万个 goroutine。</p></div>
+
+<h3>GMP 调度模型</h3>
+<pre><code>
+G (Goroutine): 用户代码 + 栈 + 程序计数器
+M (Machine):   操作系统线程 (每个 P 绑定一个 M)
+P (Processor): 逻辑处理器 (GOMAXPROCS 个，默认 CPU 核数)
+
+调度流程：
+1. 每个 P 有一个本地 goroutine 运行队列
+2. M 绑定 P，从 P 的队列中取 G 执行
+3. 如果 G 阻塞 (系统调用/网络 I/O)，M 被释放，P 找另一个 M
+4. 如果本地队列空了，P 从全局队列/其他 P 的队列偷取一半 G (work stealing)
+
+<span class="co">// 创建 goroutine：用 go 关键字</span>
+<span class="kw">go</span> <span class="kw">func</span>() {
+    <span class="co">// 并发执行的代码</span>
+}()</code></pre>
+<hr>
+
+<h2 id="ch06">第 6 章 · Channel 与 select</h2>
+<pre><code>
+<span class="co">// "Don't communicate by sharing memory; share memory by communicating."</span>
+<span class="co">// Channel 是 goroutine 之间通信的管道</span>
+
+ch := <span class="fu">make</span>(<span class="kw">chan</span> <span class="dt">int</span>)      <span class="co">// 无缓冲 channel (同步)</span>
+ch := <span class="fu">make</span>(<span class="kw">chan</span> <span class="dt">int</span>, <span class="nu">10</span>)  <span class="co">// 有缓冲 channel (异步，容量 10)</span>
+
+ch <span class="op">&lt;-</span> <span class="nu">42</span>      <span class="co">// 发送</span>
+v := <span class="op">&lt;-</span>ch     <span class="co">// 接收</span>
+<span class="op">&lt;-</span>ch          <span class="co">// 接收并丢弃</span>
+
+<span class="co">// close: 发送方关闭 channel (接收方不应关闭)</span>
+<span class="co">// 从已关闭 channel 接收：返回零值，ok=false</span>
+<span class="co">// 向已关闭 channel 发送：panic!</span>
+
+<span class="co">// select: 多路选择</span>
+<span class="kw">select</span> {
+<span class="kw">case</span> v := <span class="op">&lt;-</span>ch1:  fmt.<span class="fu">Println</span>(<span class="st">"from ch1:"</span>, v)
+<span class="kw">case</span> ch2 <span class="op">&lt;-</span> x:      fmt.<span class="fu">Println</span>(<span class="st">"sent to ch2"</span>)
+<span class="kw">case</span> <span class="op">&lt;-</span>time.<span class="fu">After</span>(<span class="nu">1</span> <span class="op">*</span> time.Second):  fmt.<span class="fu">Println</span>(<span class="st">"timeout"</span>)
+<span class="kw">default</span>:              <span class="co">// 可选：不阻塞</span>
+}</code></pre>
+
+<h3>Channel 使用原则</h3>
+<table>
+<tr><th>场景</th><th>方案</th></tr>
+<tr><td>goroutine 间传递数据</td><td>channel</td></tr>
+<tr><td>通知事件 (开始/停止)</td><td><code>chan struct{}</code> (零内存)</td></tr>
+<tr><td>限制并发数</td><td>带缓冲 channel 用作信号量</td></tr>
+<tr><td>只读/只写 channel</td><td><code>&lt;-chan int</code> / <code>chan&lt;- int</code></td></tr>
+</table>
+<hr>
+
+<h2 id="ch07">第 7 章 · 并发模式</h2>
+<pre><code>
+<span class="co">// 1. Fan-Out / Fan-In</span>
+<span class="co">// Fan-Out: 一个输入 channel → 多个 worker goroutine</span>
+<span class="co">// Fan-In:  多个 worker 的输出 → 一个 merged channel</span>
+
+<span class="kw">func</span> <span class="fu">fanIn</span>(ch1, ch2 <span class="op">&lt;-</span><span class="kw">chan</span> <span class="dt">int</span>) <span class="op">&lt;-</span><span class="kw">chan</span> <span class="dt">int</span> {
+    out := <span class="fu">make</span>(<span class="kw">chan</span> <span class="dt">int</span>)
+    <span class="kw">go</span> <span class="kw">func</span>() { <span class="kw">defer</span> <span class="fu">close</span>(out); <span class="co">/* 从两个 ch 读并发送到 out */</span> }()
+    <span class="kw">return</span> out
+}
+
+<span class="co">// 2. Pipeline (流水线)</span>
+<span class="co">// gen → square → print: 每个阶段是独立的 goroutine</span>
+
+<span class="co">// 3. Or-Done 模式</span>
+<span class="co">// 用一个 done channel 来取消多个 goroutine</span>
+<span class="kw">select</span> {
+<span class="kw">case</span> v := <span class="op">&lt;-</span>workCh: <span class="co">/* 处理 */</span>
+<span class="kw">case</span> <span class="op">&lt;-</span>done:      <span class="kw">return</span>  <span class="co">// 被取消</span>
+}</code></pre>
+
+<div class="card warn"><h4>练习 7-1</h4><p>实现一个并发爬虫：输入 URL 列表 → 多个 worker 并发下载 → 结果合并到一个 channel → 汇总输出。用 done channel 支持 Ctrl+C 优雅退出。</p></div>
+<hr>
+
+<h2 id="ch08">第 8 章 · sync 包与原子操作</h2>
+<pre><code>
+<span class="co">// Mutex (互斥锁)</span>
+<span class="kw">var</span> mu sync.Mutex
+mu.<span class="fu">Lock</span>()
+<span class="co">// critical section</span>
+mu.<span class="fu">Unlock</span>()  <span class="co">// 永远在 defer 中 Unlock</span>
+
+<span class="co">// RWMutex (读写锁): 多读单写</span>
+<span class="kw">var</span> rw sync.RWMutex
+rw.<span class="fu">RLock</span>()  <span class="co">// 读锁（允许多个）</span>
+rw.<span class="fu">RUnlock</span>()
+rw.<span class="fu">Lock</span>()   <span class="co">// 写锁（互斥）</span>
+rw.<span class="fu">Unlock</span>()
+
+<span class="co">// sync.Once: 只执行一次 (懒加载/单例)</span>
+<span class="kw">var</span> once sync.Once
+once.<span class="fu">Do</span>(<span class="kw">func</span>() { <span class="co">/* 初始化，只执行一次 */</span> })
+
+<span class="co">// sync.WaitGroup: 等待一组 goroutine 完成</span>
+<span class="kw">var</span> wg sync.WaitGroup
+<span class="kw">for</span> i := <span class="nu">0</span>; i <span class="op">&lt;</span> <span class="nu">10</span>; i<span class="op">++</span> {
+    wg.<span class="fu">Add</span>(<span class="nu">1</span>)
+    <span class="kw">go</span> <span class="kw">func</span>(n <span class="dt">int</span>) { <span class="kw">defer</span> wg.<span class="fu">Done</span>(); <span class="fu">work</span>(n) }(i)
+}
+wg.<span class="fu">Wait</span>()
+
+<span class="co">// atomic: 无锁原子操作 (计数器/标志位)</span>
+<span class="kw">var</span> counter <span class="dt">int64</span>
+atomic.<span class="fu">AddInt64</span>(<span class="op">&amp;</span>counter, <span class="nu">1</span>)    <span class="co">// 原子 +1</span>
+val := atomic.<span class="fu">LoadInt64</span>(<span class="op">&amp;</span>counter)  <span class="co">// 原子读</span></code></pre>
+<hr>
+
+<h2 id="ch09">第 9 章 · 模块与包管理</h2>
+<pre><code>
+<span class="co"># Go Modules (Go 1.16+ 默认)</span>
+go mod init github.com/username/project
+go get github.com/gin-gonic/gin@v1.9.0
+go mod tidy      <span class="co"># 清理未使用的依赖</span>
+go mod download  <span class="co"># 下载依赖到本地缓存</span>
+
+<span class="co"># 包可见性：大写字母开头 = exported, 小写 = unexported</span>
+<span class="kw">package</span> user
+
+<span class="kw">var</span> MaxAge = <span class="nu">120</span>   <span class="co">// 导出的 (对外可见)</span>
+<span class="kw">var</span> minAge = <span class="nu">0</span>    <span class="co">// 未导出的 (包内可见)</span>
+
+<span class="kw">func</span> <span class="fu">NewUser</span>() {}  <span class="co">// 导出</span>
+<span class="kw">func</span> <span class="fu">validate</span>() {} <span class="co">// 未导出</span></code></pre>
+<hr>
+
+<h2 id="ch10">第 10 章 · 测试与基准测试</h2>
+<pre><code>
+<span class="co">// 测试文件: *_test.go</span>
+<span class="co">// 测试函数: Test* (单元测试) / Benchmark* (基准测试)</span>
+
+<span class="kw">func</span> <span class="fu">TestAdd</span>(t <span class="op">*</span>testing.T) {
+    got := <span class="fu">Add</span>(<span class="nu">2</span>, <span class="nu">3</span>)
+    <span class="kw">if</span> got <span class="op">!=</span> <span class="nu">5</span> {
+        t.<span class="fu">Errorf</span>(<span class="st">"Add(2,3) = %d; want 5"</span>, got)
+    }
+}
+
+<span class="co">// 表驱动测试 (Table-Driven Tests —— Go 的标准模式)</span>
+<span class="kw">func</span> <span class="fu">TestAddTable</span>(t <span class="op">*</span>testing.T) {
+    tests := []<span class="kw">struct</span>{ a, b, want <span class="dt">int</span> }{
+        {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>}, {<span class="op">-</span><span class="nu">1</span>, <span class="nu">1</span>, <span class="nu">0</span>}, {<span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">0</span>},
+    }
+    <span class="kw">for</span> _, tt := <span class="kw">range</span> tests {
+        <span class="kw">if</span> got := <span class="fu">Add</span>(tt.a, tt.b); got <span class="op">!=</span> tt.want {
+            t.<span class="fu">Errorf</span>(...) }
+    }
+}
+
+<span class="co">// 基准测试</span>
+<span class="kw">func</span> <span class="fu">BenchmarkAdd</span>(b <span class="op">*</span>testing.B) {
+    <span class="kw">for</span> i := <span class="nu">0</span>; i <span class="op">&lt;</span> b.N; i<span class="op">++</span> { <span class="fu">Add</span>(<span class="nu">1</span>, <span class="nu">2</span>) }
+}
+<span class="co">// 运行: go test -bench=. -benchmem</span></code></pre>
+<hr>
+
+<h2 id="ch11">第 11 章 · 标准库精选</h2>
+<pre><code>
+<span class="co">// context: 传递取消信号、超时、请求范围的值</span>
+ctx, cancel := context.<span class="fu">WithTimeout</span>(context.<span class="fu">Background</span>(), <span class="nu">5</span><span class="op">*</span>time.Second)
+<span class="kw">defer</span> <span class="fu">cancel</span>()
+<span class="co">// 把 ctx 传给所有会阻塞的函数，在 ctx 被取消时立即返回</span>
+
+<span class="co">// encoding/json: 序列化</span>
+<span class="kw">type</span> User <span class="kw">struct</span> {
+    Name <span class="dt">string</span> <span class="st">`json:"name"`</span>
+    Age  <span class="dt">int</span>    <span class="st">`json:"age,omitempty"`</span>    <span class="co">// 空值时不输出</span>
+    pass <span class="dt">string</span> <span class="co">// 小写字段不导出</span>
+}
+data, _ := json.<span class="fu">MarshalIndent</span>(user, <span class="st">""</span>, <span class="st">"  "</span>)
+
+<span class="co">// net/http: 不需要框架就能写高性能 HTTP 服务</span>
+mux := http.<span class="fu">NewServeMux</span>()
+mux.<span class="fu">HandleFunc</span>(<span class="st">"GET /hello"</span>, <span class="kw">func</span>(w http.ResponseWriter, r <span class="op">*</span>http.Request) {
+    w.<span class="fu">Write</span>([]<span class="dt">byte</span>(<span class="st">"Hello"</span>))
+})
+http.<span class="fu">ListenAndServe</span>(<span class="st">":8080"</span>, mux)  <span class="co">// Go 1.22+ 支持方法+路径模式</span></code></pre>
+<hr>
+
+<h2 id="ch12">第 12 章 · 性能分析与 pprof</h2>
+<pre><code>
+<span class="co">// 引入 pprof</span>
+<span class="kw">import</span> _ <span class="st">"net/http/pprof"</span>
+<span class="kw">go</span> <span class="kw">func</span>() { http.<span class="fu">ListenAndServe</span>(<span class="st">"localhost:6060"</span>, <span class="kw">nil</span>) }()
+
+<span class="co"># 分析 CPU 热点</span>
+go tool pprof http://localhost:<span class="nu">6060</span>/debug/pprof/profile?seconds=<span class="nu">30</span>
+
+<span class="co"># 分析内存分配</span>
+go tool pprof http://localhost:<span class="nu">6060</span>/debug/pprof/heap
+
+<span class="co"># 分析 goroutine 泄漏</span>
+go tool pprof http://localhost:<span class="nu">6060</span>/debug/pprof/goroutine
+
+<span class="co"># 火焰图 (需要安装 graphviz)</span>
+go tool pprof -http=:<span class="nu">8088</span> profile.out
+
+<span class="co">// 内存逃逸分析</span>
+<span class="co">// 用 go build -gcflags="-m" 查看变量分配在栈还是堆</span>
+<span class="co">// 逃逸到堆上的变量会增加 GC 负担</span></code></pre>
+<hr>
+
+<h2 id="ch13">第 13 章 · HTTP 服务与中间件</h2>
+<pre><code>
+<span class="co">// 中间件模式</span>
+<span class="kw">func</span> <span class="fu">loggingMiddleware</span>(next http.Handler) http.Handler {
+    <span class="kw">return</span> http.<span class="fu">HandlerFunc</span>(<span class="kw">func</span>(w http.ResponseWriter, r <span class="op">*</span>http.Request) {
+        start := time.<span class="fu">Now</span>()
+        next.<span class="fu">ServeHTTP</span>(w, r)
+        log.<span class="fu">Printf</span>(<span class="st">"%s %s %v"</span>, r.Method, r.URL.Path, time.<span class="fu">Since</span>(start))
+    })
+}
+
+<span class="co">// Gin 框架 (最流行的 Go Web 框架)</span>
+r := gin.<span class="fu">Default</span>()
+r.<span class="fu">Use</span>(gin.<span class="fu">Logger</span>(), gin.<span class="fu">Recovery</span>())
+r.<span class="fu">GET</span>(<span class="st">"/api/users/:id"</span>, <span class="kw">func</span>(c <span class="op">*</span>gin.Context) {
+    id := c.<span class="fu">Param</span>(<span class="st">"id"</span>)
+    c.<span class="fu">JSON</span>(<span class="nu">200</span>, gin.H{<span class="st">"id"</span>: id})
+})
+r.<span class="fu">Run</span>(<span class="st">":8080"</span>)</code></pre>
+<hr>
+
+<h2 id="projects">项目路线图</h2>
+<div class="project-card"><h3>项目 1：CLI 工具 <span class="badge easy">入门</span></h3><p>用 <code>cobra</code> 库写一个命令行工具：文件批量重命名、JSON ↔ YAML 互转。支持 --dry-run 预览。</p></div>
+<div class="project-card"><h3>项目 2：并发下载器 <span class="badge medium">进阶</span></h3><p>支持断点续传、分片并发下载、进度条、速率限制。用 goroutine + channel 实现生产者-消费者模型。</p></div>
+<div class="project-card"><h3>项目 3：RESTful API 服务 <span class="badge medium">进阶</span></h3><p>用 Gin + GORM + PostgreSQL 实现博客系统：用户鉴权 JWT、文章 CRUD、Redis 缓存热门文章、单元测试覆盖率 ≥ 80%。</p></div>
+<div class="project-card"><h3>项目 4：分布式 KV 存储 <span class="badge hard">高级</span></h3><p>基于 Raft 共识算法的 KV 存储 (核心参考 etcd/raft 库)。支持 Set/Get/Delete、快照、集群成员变更。</p></div>
+<div class="project-card"><h3>项目 5：IM 即时通讯 <span class="badge expert">专家</span></h3><p>WebSocket + goroutine 实现：单聊/群聊、消息持久化、离线推送、连接管理(心跳/重连)。支持水平扩展 (Redis Pub/Sub)。</p></div>
+<div style="background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent);margin-top:0;">Go 是云原生时代的语言</h3><p>Kubernetes、Docker、Prometheus、etcd、Terraform——几乎所有云原生基础设施都是用 Go 写的。<br>推荐：<strong>"The Go Programming Language"</strong>、<strong>"Concurrency in Go"</strong>、<strong>Go 官方 Blog</strong>。</p></div>
+</main></body></html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>JavaScript · 从零到精通</title>
+<style>:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#c9d1d9;--t2:#8b949e;--accent:#58a6ff;--a2:#f78166;--green:#3fb950;--yellow:#d2991d;--red:#f85149;--purple:#a371f7;--code-bg:#1c2128;--sw:280px}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;display:flex}#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:24px 16px;z-index:10}#sidebar h2{font-size:15px;color:var(--accent);margin-bottom:16px}#sidebar nav a{display:block;color:var(--t2);text-decoration:none;padding:4px 0;font-size:13px}#sidebar nav a:hover{color:var(--text)}#sidebar nav .pt{color:var(--a2);font-weight:700;font-size:13px;margin-top:18px;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}#main{margin-left:var(--sw);padding:48px 64px;max-width:960px;width:100%}h1{font-size:2.4em;margin-bottom:8px;color:#fff}h1 sub{font-size:.5em;color:var(--t2);display:block;margin-top:4px}h2{font-size:1.6em;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:56px;margin-bottom:20px}h3{font-size:1.2em;color:var(--green);margin-top:36px;margin-bottom:12px}h4{font-size:1em;color:var(--yellow);margin-top:24px;margin-bottom:8px}p{margin-bottom:14px}ul,ol{margin:0 0 14px 24px}li{margin-bottom:6px}strong{color:#fff}em{color:var(--yellow);font-style:normal}code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-size:.9em;font-family:"SF Mono","Fira Code",monospace;color:var(--a2)}pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:16px 20px;overflow-x:auto;margin-bottom:18px;font-size:.88em;white-space:pre-wrap}pre code{background:none;padding:0;color:var(--text);font-size:inherit}.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:16px}.card.warn{border-left:4px solid var(--yellow)}.card.tip{border-left:4px solid var(--green)}.card.danger{border-left:4px solid var(--red)}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-right:6px}.badge.easy{background:#1b3a22;color:var(--green)}.badge.medium{background:#3a2e0a;color:var(--yellow)}.badge.hard{background:#3a1a1a;color:var(--red)}.badge.expert{background:#2a1a3a;color:var(--purple)}.project-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px}.project-card h3{margin-top:0}table{width:100%;border-collapse:collapse;margin-bottom:18px}th,td{border:1px solid var(--border);padding:8px 12px;font-size:.9em}th{background:var(--surface);color:var(--accent)}hr{border:none;border-top:1px solid var(--border);margin:40px 0}@media(max-width:900px){#sidebar{display:none}#main{margin-left:0;padding:24px}}</style></head><body>
+<aside id="sidebar"><h2>JavaScript 修炼手册</h2><nav>
+<a href="#intro">0. 导言：JS 是如何统治全栈的</a>
+<div class="pt">第一部分 · 语言核心</div>
+<a href="#ch01">1. 类型系统：动态类型的真相</a>
+<a href="#ch02">2. 作用域、闭包、this</a>
+<a href="#ch03">3. 原型链与面向对象</a>
+<a href="#ch04">4. 异步编程：从回调到 async/await</a>
+<a href="#ch05">5. Promise 与事件循环</a>
+<div class="pt">第二部分 · 工程化</div>
+<a href="#ch06">6. ES6+ 现代语法全解</a>
+<a href="#ch07">7. 模块系统：CJS、ESM、打包</a>
+<a href="#ch08">8. TypeScript 类型体操</a>
+<a href="#ch09">9. Node.js 运行时</a>
+<div class="pt">第三部分 · 进阶</div>
+<a href="#ch10">10. 迭代器、生成器、Symbol</a>
+<a href="#ch11">11. Proxy 与 Reflect</a>
+<a href="#ch12">12. 性能优化与内存</a>
+<a href="#ch13">13. Web API：DOM、Fetch、Worker</a>
+<a href="#projects">项目路线图</a>
+</nav></aside>
+<main id="main">
+<h1 id="intro">JavaScript · 从零到精通<sub>从浏览器脚本到全栈语言</sub></h1>
+<div class="card tip"><h4>JavaScript 的地位</h4><p>JS 是<strong>唯一能跑在浏览器、服务器、桌面、移动端的语言</strong>。它的设计充满历史遗留问题（<code>typeof null === "object"</code>），但 ES6+ 已经让 JS 变成了一门相当现代的语言。关键是：<strong>理解它的怪癖，利用它的灵活性</strong>。</p></div>
+<h2>JS 能力进阶</h2>
+<table><tr><th>阶段</th><th>标志</th></tr>
+<tr><td>L1 基础</td><td>理解 var/let/const、== vs ===、falsy values、基本异步</td></tr>
+<tr><td>L2 深入</td><td>理解闭包、原型链、this 绑定规则、Promise 链</td></tr>
+<tr><td>L3 工程</td><td>掌握 ES6+ 模块、打包工具、TypeScript、Node.js 后端</td></tr>
+<tr><td>L4 精通</td><td>理解事件循环、V8 内存管理、Proxy/Reflect、自定义迭代器</td></tr>
+</table>
+<hr>
+
+<h2 id="ch01">第 1 章 · 类型系统：动态类型的真相</h2>
+<h3>1.1 7 种原始类型 + Object</h3>
+<pre><code>
+原始类型 (Primitive): undefined, null, boolean, number, bigint, string, symbol
+引用类型: Object (包括 Array, Function, Date, RegExp...)
+
+两个关键区别：
+1. 原始类型是<strong>不可变的</strong>，按值比较；对象按引用比较
+2. 原始类型没有方法 → JS 会自动装箱 (autoboxing)
+   "hello".toUpperCase() 等价于 new String("hello").toUpperCase()
+
+装箱陷阱：
+<span class="kw">const</span> s = <span class="kw">new</span> <span class="dt">String</span>(<span class="st">"hello"</span>);  <span class="co">// ❌ typeof s === "object"</span>
+<span class="kw">const</span> s2 = <span class="st">"hello"</span>;              <span class="co">// ✅ typeof s2 === "string"</span></code></pre>
+
+<h3>1.2 == vs === 的完整规则</h3>
+<pre><code>
+=== (严格相等): 类型不同 → false，类型相同 → 按值比较 (NaN !== NaN 是唯一的例外)
+
+== (抽象相等): 类型不同时，按以下规则强制转换后比较：
+1. null == undefined → true (不转为数字)
+2. string vs number     → ToNumber(string)
+3. boolean vs anything  → ToNumber(boolean)
+4. object vs primitive  → ToPrimitive(object)
+
+经典坑：
+[] == ![]    <span class="co">// true (![] → false → 0, [].toString() → "" → 0, 0==0)</span>
+{} == !{}    <span class="co">// false (ToPrimitive({}) → "[object Object]" → NaN)</span>
+[] == 0      <span class="co">// true ([].toString() → "" → 0)</span></code></pre>
+
+<div class="card danger"><h4>Falsy 值大全</h4><p>只有 7 个：<code>false, 0, -0, 0n, "", null, undefined, NaN</code>。<br>所有对象都是 truthy，包括 <code>new Boolean(false)</code>、<code>[]</code>、<code>{}</code>。</p></div>
+<hr>
+
+<h2 id="ch02">第 2 章 · 作用域、闭包、this</h2>
+<h3>2.1 闭包 = 函数 + 它捕获的外部变量</h3>
+<pre><code>
+<span class="kw">function</span> <span class="fu">createCounter</span>() {
+    <span class="kw">let</span> count = <span class="nu">0</span>;  <span class="co">// 这个变量被返回的函数「捕获」了</span>
+    <span class="kw">return</span> {
+        <span class="fu">increment</span>() { <span class="kw">return</span> <span class="op">++</span>count; },
+        <span class="kw">get</span>()       { <span class="kw">return</span> count; }
+    };
+}
+<span class="co">// 每次调用 createCounter() 创建一个新的闭包环境，count 是独立的</span>
+
+<span class="co">// 经典闭包陷阱：</span>
+<span class="kw">for</span> (<span class="kw">var</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> <span class="nu">3</span>; i<span class="op">++</span>) {
+    <span class="fu">setTimeout</span>(() <span class="op">=></span> <span class="kw">console</span>.<span class="fu">log</span>(i), <span class="nu">0</span>);  <span class="co">// 3, 3, 3! (var 是函数作用域)</span>
+}
+<span class="kw">for</span> (<span class="kw">let</span> j = <span class="nu">0</span>; j <span class="op">&lt;</span> <span class="nu">3</span>; j<span class="op">++</span>) {
+    <span class="fu">setTimeout</span>(() <span class="op">=></span> <span class="kw">console</span>.<span class="fu">log</span>(j), <span class="nu">0</span>);  <span class="co">// 0, 1, 2 (let 是块作用域，每次迭代新绑定)</span>
+}</code></pre>
+
+<h3>2.2 this 的四条绑定规则</h3>
+<pre><code>
+优先级从高到低：
+1. new 绑定:  new fn() → this 指向新创建的对象
+2. 显式绑定:  fn.call(obj), fn.apply(obj), fn.bind(obj)
+3. 隐式绑定:  obj.fn() → this 指向 obj
+4. 默认绑定:  fn() → this = window (strict mode: undefined)
+
+箭头函数没有自己的 this，它从外层作用域继承。
+<span class="kw">const</span> obj = {
+    name: <span class="st">"Alice"</span>,
+    greet: () <span class="op">=></span> <span class="kw">console</span>.<span class="fu">log</span>(<span class="kw">this</span>.name)  <span class="co">// ❌ this 是全局对象!</span>
+};
+</code></pre>
+
+<div class="card warn"><h4>练习 2-1</h4><p>实现 <code>bind</code> 函数的 polyfill：<code>Function.prototype.myBind = function(ctx, ...args) { ... }</code>。要求支持 new 调用（new 的优先级高于 bind）。</p></div>
+<hr>
+
+<h2 id="ch03">第 3 章 · 原型链与面向对象</h2>
+<pre><code>
+<span class="co">// 原型链的本质：每个对象有一个内部 [[Prototype]] 指向它的原型。</span>
+<span class="co">// 当访问 obj.prop 时，JS 引擎沿原型链向上查找。</span>
+
+<span class="co">// ES5: 构造函数 + 原型</span>
+<span class="kw">function</span> <span class="dt">Animal</span>(name) { <span class="kw">this</span>.name = name; }
+<span class="dt">Animal</span>.<span class="kw">prototype</span>.<span class="fu">speak</span> = <span class="kw">function</span>() { <span class="kw">return</span> <span class="st">`</span><span class="op">${</span><span class="kw">this</span>.name<span class="op">}</span><span class="st"> speaks`</span>; };
+
+<span class="kw">function</span> <span class="dt">Dog</span>(name, breed) {
+    <span class="dt">Animal</span>.<span class="fu">call</span>(<span class="kw">this</span>, name);  <span class="co">// 继承属性</span>
+    <span class="kw">this</span>.breed = breed;
+}
+<span class="dt">Dog</span>.<span class="kw">prototype</span> = <span class="dt">Object</span>.<span class="fu">create</span>(<span class="dt">Animal</span>.<span class="kw">prototype</span>);  <span class="co">// 继承方法</span>
+<span class="dt">Dog</span>.<span class="kw">prototype</span>.<span class="kw">constructor</span> = <span class="dt">Dog</span>;
+
+<span class="co">// ES6: class 语法糖 (底层还是原型链)</span>
+<span class="kw">class</span> <span class="dt">Animal</span> {
+    <span class="kw">constructor</span>(name) { <span class="kw">this</span>.name = name; }
+    <span class="fu">speak</span>() { <span class="kw">return</span> <span class="st">`</span><span class="op">${</span><span class="kw">this</span>.name<span class="op">}</span><span class="st"> speaks`</span>; }
+}
+<span class="kw">class</span> <span class="dt">Dog</span> <span class="kw">extends</span> <span class="dt">Animal</span> {
+    <span class="kw">constructor</span>(name, breed) { <span class="kw">super</span>(name); <span class="kw">this</span>.breed = breed; }
+    <span class="fu">speak</span>() { <span class="kw">return</span> <span class="st">`</span><span class="op">${</span><span class="kw">this</span>.name<span class="op">}</span><span class="st"> says woof`</span>; }
+}</code></pre>
+<hr>
+
+<h2 id="ch04">第 4 章 · 异步编程：从回调到 async/await</h2>
+<h3>4.1 回调 → Promise → async/await 进化</h3>
+<pre><code>
+<span class="co">// 阶段 1: 回调地狱 (Callback Hell)</span>
+<span class="fu">readFile</span>(<span class="st">'a.txt'</span>, (errA, dataA) <span class="op">=></span> {
+    <span class="kw">if</span> (errA) <span class="kw">return</span> <span class="fu">handleError</span>(errA);
+    <span class="fu">readFile</span>(<span class="st">'b.txt'</span>, (errB, dataB) <span class="op">=></span> {
+        <span class="kw">if</span> (errB) <span class="kw">return</span> <span class="fu">handleError</span>(errB);
+        <span class="co">// ... 缩进越来越深</span>
+    });
+});
+
+<span class="co">// 阶段 2: Promise 链 (解决回调地狱)</span>
+<span class="fu">readFile</span>(<span class="st">'a.txt'</span>)
+    .<span class="fu">then</span>(dataA <span class="op">=></span> <span class="fu">readFile</span>(<span class="st">'b.txt'</span>))
+    .<span class="fu">then</span>(dataB <span class="op">=></span> <span class="kw">console</span>.<span class="fu">log</span>(dataB))
+    .<span class="fu">catch</span>(<span class="fu">handleError</span>);
+
+<span class="co">// 阶段 3: async/await (语法糖，让异步代码看起来像同步)</span>
+<span class="kw">async</span> <span class="kw">function</span> <span class="fu">process</span>() {
+    <span class="kw">try</span> {
+        <span class="kw">const</span> dataA = <span class="kw">await</span> <span class="fu">readFile</span>(<span class="st">'a.txt'</span>);
+        <span class="kw">const</span> dataB = <span class="kw">await</span> <span class="fu">readFile</span>(<span class="st">'b.txt'</span>);
+        <span class="kw">console</span>.<span class="fu">log</span>(dataA, dataB);
+    } <span class="kw">catch</span> (err) { <span class="fu">handleError</span>(err); }
+}</code></pre>
+
+<h3>4.2 Promise 静态方法</h3>
+<pre><code>
+Promise.<span class="fu">all</span>([a, b, c])      <span class="co">// 全部成功 → 结果数组；一个失败 → 整体失败</span>
+Promise.<span class="fu">allSettled</span>([a, b])  <span class="co">// 等待全部完成，无论成败 (ES2020)</span>
+Promise.<span class="fu">race</span>([a, b])        <span class="co">// 第一个完成的 (无论成败)</span>
+Promise.<span class="fu">any</span>([a, b])         <span class="co">// 第一个成功的；全部失败才 reject (ES2021)</span>
+Promise.<span class="fu">resolve</span>(x)          <span class="co">// 创建一个已 resolve 的 Promise</span>
+Promise.<span class="fu">reject</span>(err)         <span class="co">// 创建一个已 reject 的 Promise</span></code></pre>
+<div class="card tip"><h4>并发控制模式</h4><p>并行独立的请求用 <code>Promise.all</code>；有依赖的用 <code>await</code> 串行。需要限制并发的用信号量模式：<code>p-limit</code> 库或手动维护一个正在执行的任务计数器。</p></div>
+<hr>
+
+<h2 id="ch05">第 5 章 · Promise 与事件循环</h2>
+<h3>5.1 宏任务 vs 微任务</h3>
+<pre><code>
+事件循环在每一轮中：
+1. 执行一个宏任务 (script, setTimeout, setInterval, I/O, UI render)
+2. 清空所有微任务队列 (Promise.then/catch/finally, queueMicrotask, MutationObserver)
+3. 渲染 (如果需要)
+4. 重复
+
+<span class="kw">console</span>.<span class="fu">log</span>(<span class="st">'1'</span>);
+<span class="fu">setTimeout</span>(() <span class="op">=></span> <span class="kw">console</span>.<span class="fu">log</span>(<span class="st">'2'</span>), <span class="nu">0</span>);
+Promise.<span class="fu">resolve</span>().<span class="fu">then</span>(() <span class="op">=></span> <span class="kw">console</span>.<span class="fu">log</span>(<span class="st">'3'</span>));
+<span class="kw">console</span>.<span class="fu">log</span>(<span class="st">'4'</span>);
+<span class="co">// 输出: 1, 4, 3, 2</span>
+<span class="co">// 原因: script(宏) → 清空微任务(Promise.then) → 下一个宏(setTimeout)</span></code></pre>
+<hr>
+
+<h2 id="ch06">第 6 章 · ES6+ 现代语法全解</h2>
+<pre><code>
+<span class="co">// 解构</span>
+<span class="kw">const</span> { name, age: userAge, city = <span class="st">'Beijing'</span> } = user;
+<span class="kw">const</span> [first, second, ...rest] = arr;
+
+<span class="co">// 展开运算符</span>
+<span class="kw">const</span> merged = { ...obj1, ...obj2, override: <span class="kw">true</span> };
+<span class="kw">const</span> combined = [...arr1, ...arr2];
+
+<span class="co">// 模板字符串</span>
+<span class="kw">const</span> msg = <span class="st">`Hello </span><span class="op">${</span>name<span class="op">}</span><span class="st">, you have </span><span class="op">${</span>count<span class="op">}</span><span class="st"> messages`</span>;
+<span class="kw">const</span> tagged = <span class="fu">sql</span><span class="st">`SELECT * FROM users WHERE id = </span><span class="op">${</span>userId<span class="op">}</span><span class="st">`</span>;
+
+<span class="co">// 可选链 + 空值合并</span>
+<span class="kw">const</span> street = user<span class="op">?.</span>address<span class="op">?.</span>street <span class="op">??</span> <span class="st">'Unknown'</span>;
+
+<span class="co">// Map / Set / WeakMap / WeakSet</span>
+<span class="kw">const</span> cache = <span class="kw">new</span> <span class="dt">WeakMap</span>();  <span class="co">// key 只能是对象, GC 友好</span>
+<span class="kw">const</span> unique = <span class="kw">new</span> <span class="dt">Set</span>([<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">2</span>, <span class="nu">3</span>]);  <span class="co">// Set {1, 2, 3}</span>
+
+<span class="co">// Array 新方法</span>
+arr.<span class="fu">find</span>(x <span class="op">=></span> x <span class="op">&gt;</span> <span class="nu">5</span>);          <span class="co">// 第一个匹配的元素</span>
+arr.<span class="fu">flatMap</span>(x <span class="op">=></span> [x, x <span class="op">*</span> <span class="nu">2</span>]);  <span class="co">// map + flat(1)</span>
+arr.<span class="fu">at</span>(<span class="op">-</span><span class="nu">1</span>);                  <span class="co">// 最后一个元素 (ES2022)</span>
+<span class="dt">Object</span>.<span class="fu">fromEntries</span>([...]);    <span class="co">// 将键值对数组转为对象</span></code></pre>
+
+<div class="card warn"><h4>面试高频：手写 Promise</h4><pre><code><span class="kw">class</span> <span class="dt">MyPromise</span> {
+    <span class="kw">constructor</span>(executor) {
+        <span class="kw">this</span>.state = <span class="st">'pending'</span>;
+        <span class="kw">this</span>.value = <span class="kw">undefined</span>;
+        <span class="kw">this</span>.callbacks = [];
+        <span class="kw">const</span> resolve = (val) <span class="op">=></span> {
+            <span class="kw">if</span> (<span class="kw">this</span>.state <span class="op">!==</span> <span class="st">'pending'</span>) <span class="kw">return</span>;
+            <span class="kw">this</span>.state = <span class="st">'fulfilled'</span>; <span class="kw">this</span>.value = val;
+            <span class="kw">this</span>.callbacks.<span class="fu">forEach</span>(cb <span class="op">=></span> cb.<span class="fu">onFulfilled</span>(val));
+        };
+        <span class="kw">const</span> reject = (err) <span class="op">=></span> {
+            <span class="kw">if</span> (<span class="kw">this</span>.state <span class="op">!==</span> <span class="st">'pending'</span>) <span class="kw">return</span>;
+            <span class="kw">this</span>.state = <span class="st">'rejected'</span>; <span class="kw">this</span>.value = err;
+            <span class="kw">this</span>.callbacks.<span class="fu">forEach</span>(cb <span class="op">=></span> cb.<span class="fu">onRejected</span>(err));
+        };
+        <span class="kw">try</span> { <span class="fu">executor</span>(resolve, reject); }
+        <span class="kw">catch</span>(e) { <span class="fu">reject</span>(e); }
+    }
+    <span class="fu">then</span>(onFulfilled, onRejected) {
+        <span class="kw">if</span> (<span class="kw">this</span>.state <span class="op">===</span> <span class="st">'fulfilled'</span>) <span class="fu">onFulfilled</span>(<span class="kw">this</span>.value);
+        <span class="kw">else</span> <span class="kw">if</span> (<span class="kw">this</span>.state <span class="op">===</span> <span class="st">'rejected'</span>) <span class="fu">onRejected</span>(<span class="kw">this</span>.value);
+        <span class="kw">else</span> <span class="kw">this</span>.callbacks.<span class="fu">push</span>({onFulfilled, onRejected});
+    }
+}</code></pre></div>
+<hr>
+
+<h2 id="ch07">第 7 章 · 模块系统：CJS、ESM、打包</h2>
+<pre><code>
+<span class="co">// CommonJS (Node.js 传统)</span>
+<span class="kw">const</span> fs = <span class="fu">require</span>(<span class="st">'fs'</span>);
+module.<span class="kw">exports</span> = { add };
+
+<span class="co">// ESM (现代标准)</span>
+<span class="kw">import</span> fs <span class="kw">from</span> <span class="st">'node:fs'</span>;
+<span class="kw">import</span> { add, <span class="kw">multiply</span> as mul } <span class="kw">from</span> <span class="st">'./math.js'</span>;
+<span class="kw">export</span> <span class="kw">default</span> Calculator;
+<span class="kw">export</span> <span class="kw">const</span> PI = <span class="nu">3.14159</span>;
+
+关键区别：
+- CJS 是运行时加载，module.exports 是一个对象，require 返回该对象
+- ESM 是静态加载，import/export 在编译期确定依赖关系
+- ESM 支持 tree-shaking (打包工具可以删除未使用的导出)
+- CJS 可条件加载 (if 中 require)，ESM 不行
+- ESM 默认 strict mode，顶层 this = undefined</code></pre>
+<hr>
+
+<h2 id="ch08">第 8 章 · TypeScript 类型体操</h2>
+<pre><code>
+<span class="co">// 类型体操的构建块</span>
+<span class="kw">type</span> MyPartial<span class="op">&lt;</span>T<span class="op">&gt;</span> = { [K <span class="kw">in</span> <span class="kw">keyof</span> T]<span class="op">?</span>: T[K] };
+<span class="kw">type</span> MyPick<span class="op">&lt;</span>T, K <span class="kw">extends</span> <span class="kw">keyof</span> T<span class="op">&gt;</span> = { [P <span class="kw">in</span> K]: T[P] };
+
+<span class="co">// 条件类型</span>
+<span class="kw">type</span> IsString<span class="op">&lt;</span>T<span class="op">&gt;</span> = T <span class="kw">extends</span> <span class="dt">string</span> <span class="op">?</span> <span class="kw">true</span> : <span class="kw">false</span>;
+
+<span class="co">// infer 关键字 (在条件类型中提取类型)</span>
+<span class="kw">type</span> ReturnOf<span class="op">&lt;</span>T<span class="op">&gt;</span> = T <span class="kw">extends</span> (...args: <span class="dt">any</span>[]) <span class="op">=></span> <span class="kw">infer</span> R <span class="op">?</span> R : <span class="kw">never</span>;
+
+<span class="co">// 模板字面量类型 (TS 4.1+)</span>
+<span class="kw">type</span> Welcome = <span class="st">`Hello, </span><span class="op">${</span><span class="dt">string</span><span class="op">}</span><span class="st">!`</span>;  <span class="co">// 匹配 "Hello, Alice!" 等</span></code></pre>
+<hr>
+
+<h2 id="ch09">第 9 章 · Node.js 运行时</h2>
+<pre><code>
+<span class="co">// Node.js 架构</span>
+<span class="co">// JS 代码 → V8 → libuv (事件循环/线程池) → OS</span>
+
+<span class="co">// 流 (Stream) —— Node 的核心抽象</span>
+<span class="kw">const</span> { pipeline } = <span class="fu">require</span>(<span class="st">'node:stream/promises'</span>);
+<span class="kw">await</span> <span class="fu">pipeline</span>(
+    fs.<span class="fu">createReadStream</span>(<span class="st">'input.txt'</span>),
+    <span class="fu">transformStream</span>(),
+    fs.<span class="fu">createWriteStream</span>(<span class="st">'output.txt'</span>)
+);
+
+<span class="co">// Cluster / Worker Threads</span>
+<span class="co">// Cluster: fork 进程，适合 HTTP 服务器利用多核</span>
+<span class="co">// Worker:   真正的多线程 (有独立的 V8 实例)，适合 CPU 密集</span></code></pre>
+<hr>
+
+<h2 id="ch10">第 10 章 · 迭代器、生成器、Symbol</h2>
+<pre><code>
+<span class="co">// 自定义迭代器 (让对象可被 for...of 遍历)</span>
+<span class="kw">const</span> range = {
+    from: <span class="nu">1</span>, to: <span class="nu">5</span>,
+    [<span class="kw">Symbol</span>.<span class="fu">iterator</span>]() {
+        <span class="kw">return</span> { current: <span class="kw">this</span>.from, last: <span class="kw">this</span>.to,
+                 <span class="fu">next</span>() {
+                     <span class="kw">if</span> (<span class="kw">this</span>.current <span class="op">&lt;=</span> <span class="kw">this</span>.last) <span class="kw">return</span> {done: <span class="kw">false</span>, value: <span class="kw">this</span>.current<span class="op">++</span>};
+                     <span class="kw">return</span> {done: <span class="kw">true</span>};
+                 }};
+    }
+};
+
+<span class="co">// 生成器 = 迭代器的语法糖</span>
+<span class="kw">function</span><span class="op">*</span> <span class="fu">idMaker</span>() {
+    <span class="kw">let</span> id = <span class="nu">0</span>;
+    <span class="kw">while</span> (<span class="kw">true</span>) { <span class="kw">yield</span> id<span class="op">++</span>; }
+}
+<span class="kw">const</span> gen = <span class="fu">idMaker</span>();
+gen.<span class="fu">next</span>().value; <span class="co">// 0</span>
+gen.<span class="fu">next</span>().value; <span class="co">// 1</span></code></pre>
+<hr>
+
+<h2 id="ch11">第 11 章 · Proxy 与 Reflect</h2>
+<pre><code>
+<span class="co">// Proxy: 拦截对象的所有操作</span>
+<span class="kw">const</span> handler = {
+    <span class="kw">get</span>(target, prop, receiver) {
+        <span class="kw">if</span> (prop <span class="kw">in</span> target) <span class="kw">return</span> <span class="dt">Reflect</span>.<span class="kw">get</span>(...arguments);
+        <span class="kw">throw</span> <span class="kw">new</span> <span class="dt">ReferenceError</span>(<span class="st">`</span><span class="op">${</span><span class="dt">String</span>(prop)<span class="op">}</span><span class="st"> not found`</span>);
+    },
+    <span class="kw">set</span>(target, prop, val) {
+        <span class="kw">if</span> (prop <span class="op">===</span> <span class="st">'age'</span> <span class="op">&amp;&amp;</span> <span class="kw">typeof</span> val <span class="op">!==</span> <span class="st">'number'</span>) <span class="kw">throw</span> <span class="kw">new</span> <span class="dt">TypeError</span>();
+        <span class="kw">return</span> <span class="dt">Reflect</span>.<span class="kw">set</span>(...arguments);
+    }
+};
+<span class="kw">const</span> obj = <span class="kw">new</span> <span class="dt">Proxy</span>({}, handler);
+obj.name = <span class="st">"Alice"</span>;  <span class="co">// ✅</span>
+obj.foo;  <span class="co">// ❌ ReferenceError: foo not found</span></code></pre>
+
+<h3>Vue 3 响应式的核心原理</h3>
+<pre><code>
+<span class="kw">function</span> <span class="fu">reactive</span>(target) {
+    <span class="kw">return</span> <span class="kw">new</span> <span class="dt">Proxy</span>(target, {
+        <span class="kw">get</span>(target, key, receiver) {
+            <span class="fu">track</span>(target, key);  <span class="co">// 收集依赖</span>
+            <span class="kw">return</span> <span class="dt">Reflect</span>.<span class="kw">get</span>(...arguments);
+        },
+        <span class="kw">set</span>(target, key, value, receiver) {
+            <span class="kw">const</span> result = <span class="dt">Reflect</span>.<span class="kw">set</span>(...arguments);
+            <span class="fu">trigger</span>(target, key);  <span class="co">// 触发更新</span>
+            <span class="kw">return</span> result;
+        }
+    });
+}</code></pre>
+<hr>
+
+<h2 id="ch12">第 12 章 · 性能优化与内存</h2>
+<pre><code>
+V8 内存管理：
+- 新生代 (New Space): 1-8MB, Scavenge 算法 (Cheney's semi-space)
+- 老生代 (Old Space): 经过两次 GC 的对象晋升到此, Mark-Sweep + Mark-Compact
+
+常见内存泄漏：
+1. 意外的全局变量
+2. 忘记清理的 setInterval / addEventListener
+3. 闭包捕获了大对象
+4. 脱离的 DOM 引用 (detached DOM tree, JS 还引用了某段已删除的 DOM)
+
+<span class="co">// WeakRef (ES2021) —— 弱引用，不阻止 GC</span>
+<span class="kw">let</span> obj = { data: <span class="st">'important'</span> };
+<span class="kw">const</span> weak = <span class="kw">new</span> <span class="dt">WeakRef</span>(obj);
+obj = <span class="kw">null</span>;  <span class="co">// 现在 obj 可以被 GC 了</span>
+<span class="co">// 稍后: const val = weak.deref(); 可能为 undefined</span>
+
+<span class="co">// 性能分析</span>
+<span class="kw">console</span>.<span class="fu">time</span>(<span class="st">'label'</span>); ...; <span class="kw">console</span>.<span class="fu">timeEnd</span>(<span class="st">'label'</span>);
+performance.<span class="fu">now</span>();  <span class="co">// 高精度计时</span>
+<span class="co">// Chrome DevTools → Performance / Memory 面板</span></code></pre>
+<hr>
+
+<h2 id="ch13">第 13 章 · Web API</h2>
+<pre><code>
+<span class="co">// Fetch API</span>
+<span class="kw">const</span> resp = <span class="kw">await</span> <span class="fu">fetch</span>(<span class="st">'/api/data'</span>);
+<span class="kw">const</span> json = <span class="kw">await</span> resp.<span class="fu">json</span>();
+<span class="co">// 注意：fetch 仅在网络错误时 reject，HTTP 4xx/5xx 不会 reject!</span>
+
+<span class="co">// AbortController (取消请求)</span>
+<span class="kw">const</span> ctrl = <span class="kw">new</span> <span class="dt">AbortController</span>();
+<span class="fu">fetch</span>(url, { signal: ctrl.signal });
+<span class="co">// 5 秒后取消: setTimeout(() => ctrl.abort(), 5000);</span>
+
+<span class="co">// Web Workers (真正的多线程)</span>
+<span class="kw">const</span> worker = <span class="kw">new</span> <span class="dt">Worker</span>(<span class="st">'worker.js'</span>);
+worker.<span class="fu">postMessage</span>({ cmd: <span class="st">'compute'</span>, data: largeArray });
+worker.<span class="fu">onmessage</span> = (e) <span class="op">=></span> <span class="kw">console</span>.<span class="fu">log</span>(e.data);
+
+<span class="co">// Service Workers (离线缓存、PWA 核心)</span>
+<span class="co">// 拦截网络请求，实现离线缓存和推送通知</span></code></pre>
+<hr>
+
+<h2 id="projects">项目路线图</h2>
+<div class="project-card"><h3>项目 1：Todo App <span class="badge easy">入门</span></h3><p>纯前端 Todo 应用：添加/删除/标记完成、过滤(全部/已完成/未完成)、localStorage 持久化。对比用 jQuery 和用现代框架 (Vue/React) 的实现差异。</p></div>
+<div class="project-card"><h3>项目 2：Promise 库实现 <span class="badge medium">进阶</span></h3><p>完整实现一个符合 Promises/A+ 规范的 Promise 类，通过官方 872 个测试用例。这是理解异步的核心试炼。</p></div>
+<div class="project-card"><h3>项目 3：Node.js REST API <span class="badge medium">进阶</span></h3><p>用 Express/Fastify + TypeScript + Prisma 实现一个博客 API：用户认证(JWT)、文章 CRUD、分页、搜索、文件上传。</p></div>
+<div class="project-card"><h3>项目 4：WebSocket 聊天室 <span class="badge hard">高级</span></h3><p>Node.js + WebSocket + React。功能：多房间、私聊、在线列表、消息已读、图片发送。部署到生产环境。</p></div>
+<div class="project-card"><h3>项目 5：前端框架 Mini 版 <span class="badge expert">专家</span></h3><p>实现一个类 Vue 3 响应式系统：Proxy-based 响应式、虚拟 DOM、diff 算法、组件系统。理解框架底层原理。</p></div>
+<div style="background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent);margin-top:0;">JavaScript 是理解现代软件开发的最佳起点</h3><p>推荐：<strong>"You Don't Know JS"</strong> (免费)、<strong>"JavaScript: The Good Parts"</strong>、<strong>MDN Web Docs</strong>。</p></div>
+</main></body></html>

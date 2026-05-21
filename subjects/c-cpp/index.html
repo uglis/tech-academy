@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C/C++ 从零到高手 — 完整修炼手册</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --text-secondary: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #f78166;
+    --green: #3fb950;
+    --yellow: #d2991d;
+    --red: #f85149;
+    --purple: #a371f7;
+    --code-bg: #1c2128;
+    --sidebar-w: 280px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    display: flex;
+  }
+
+  /* ── Sidebar ── */
+  #sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 16px;
+    z-index: 10;
+  }
+  #sidebar h2 {
+    font-size: 15px; color: var(--accent);
+    margin-bottom: 16px; letter-spacing: 0.5px;
+  }
+  #sidebar nav a {
+    display: block; color: var(--text-secondary);
+    text-decoration: none; padding: 4px 0;
+    font-size: 13px; transition: color 0.15s;
+  }
+  #sidebar nav a:hover { color: var(--text); }
+  #sidebar nav .part-title {
+    color: var(--accent2); font-weight: 700;
+    font-size: 13px; margin-top: 18px; margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+
+  /* ── Main ── */
+  #main {
+    margin-left: var(--sidebar-w);
+    padding: 48px 64px;
+    max-width: 960px;
+    width: 100%;
+  }
+  h1 { font-size: 2.4em; margin-bottom: 8px; color: #fff; }
+  h1 sub { font-size: 0.5em; color: var(--text-secondary); display: block; margin-top: 4px; }
+  h2 {
+    font-size: 1.6em; color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px; margin-top: 56px; margin-bottom: 20px;
+  }
+  h3 {
+    font-size: 1.2em; color: var(--green); margin-top: 36px; margin-bottom: 12px;
+  }
+  h4 { font-size: 1em; color: var(--yellow); margin-top: 24px; margin-bottom: 8px; }
+  p { margin-bottom: 14px; }
+  ul, ol { margin: 0 0 14px 24px; }
+  li { margin-bottom: 6px; }
+  strong { color: #fff; }
+  em { color: var(--yellow); font-style: normal; }
+  code {
+    background: var(--code-bg); padding: 1px 6px;
+    border-radius: 4px; font-size: 0.9em;
+    font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+    color: var(--accent2);
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin-bottom: 18px;
+    font-size: 0.88em;
+    position: relative;
+  }
+  pre code {
+    background: none; padding: 0; color: var(--text);
+    font-size: inherit;
+  }
+  /* syntax highlighting */
+  .kw { color: #ff7b72; }      /* keyword */
+  .dt { color: #79c0ff; }      /* data type */
+  .fu { color: #d2a8ff; }      /* function */
+  .st { color: #a5d6ff; }      /* string */
+  .co { color: #8b949e; }      /* comment */
+  .nu { color: #79c0ff; }      /* number */
+  .pp { color: #ff7b72; }      /* preprocessor */
+  .op { color: #ff7b72; }      /* operator */
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px 24px; margin-bottom: 16px;
+  }
+  .card.warn { border-left: 4px solid var(--yellow); }
+  .card.tip  { border-left: 4px solid var(--green); }
+  .card.danger { border-left: 4px solid var(--red); }
+  .card h4 { margin-top: 0; }
+
+  .project-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 24px; margin-bottom: 20px;
+  }
+  .project-card h3 { margin-top: 0; }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 700; margin-right: 6px;
+  }
+  .badge.easy { background: #1b3a22; color: var(--green); }
+  .badge.medium { background: #3a2e0a; color: var(--yellow); }
+  .badge.hard { background: #3a1a1a; color: var(--red); }
+  .badge.expert { background: #2a1a3a; color: var(--purple); }
+
+  table {
+    width: 100%; border-collapse: collapse; margin-bottom: 18px;
+  }
+  th, td {
+    border: 1px solid var(--border); padding: 8px 12px;
+    text-align: left; font-size: 0.9em;
+  }
+  th { background: var(--surface); color: var(--accent); }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-left: 0; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside id="sidebar">
+  <h2>C/C++ 修炼手册</h2>
+  <nav>
+    <a href="#intro">0. 导言：如何成为高手</a>
+
+    <div class="part-title">第一部分 · C 语言基石</div>
+    <a href="#ch01">1. 环境搭建与第一个程序</a>
+    <a href="#ch02">2. 数据类型、变量与常量</a>
+    <a href="#ch03">3. 运算符与表达式</a>
+    <a href="#ch04">4. 控制流：分支与循环</a>
+    <a href="#ch05">5. 函数与作用域</a>
+    <a href="#ch06">6. 数组与字符串</a>
+    <a href="#ch07">7. 指针 — C 语言的灵魂</a>
+    <a href="#ch08">8. 动态内存管理</a>
+    <a href="#ch09">9. 结构体、联合体、枚举</a>
+    <a href="#ch10">10. 文件 I/O</a>
+    <a href="#ch11">11. 预处理器与宏</a>
+    <a href="#ch12">12. 高级指针：函数指针与回调</a>
+    <a href="#ch13">13. 位运算与底层操作</a>
+
+    <div class="part-title">第二部分 · C++ 面向对象</div>
+    <a href="#ch14">14. C++ 入门：与 C 的关键差异</a>
+    <a href="#ch15">15. 类与对象</a>
+    <a href="#ch16">16. 构造/析构与 RAII</a>
+    <a href="#ch17">17. 继承体系</a>
+    <a href="#ch18">18. 多态与虚函数</a>
+    <a href="#ch19">19. 运算符重载</a>
+    <a href="#ch20">20. 模板与泛型编程</a>
+    <a href="#ch21">21. STL 容器详解</a>
+    <a href="#ch22">22. STL 算法与迭代器</a>
+    <a href="#ch23">23. 智能指针与所有权</a>
+    <a href="#ch24">24. 移动语义与右值引用</a>
+    <a href="#ch25">25. Lambda 与函数式编程</a>
+    <a href="#ch26">26. 异常处理</a>
+
+    <div class="part-title">第三部分 · 进阶与实战</div>
+    <a href="#ch27">27. 内存模型与缓存</a>
+    <a href="#ch28">28. 多线程与并发</a>
+    <a href="#ch29">29. 设计模式</a>
+    <a href="#ch30">30. CMake 构建系统</a>
+    <a href="#ch31">31. GDB 调试艺术</a>
+    <a href="#ch32">32. 性能优化方法论</a>
+    <a href="#ch33">33. 网络编程</a>
+    <a href="#ch34">34. 系统编程</a>
+
+    <div class="part-title">第四部分 · 项目路线图</div>
+    <a href="#projects">10 个梯度项目</a>
+    <a href="#resources">推荐资源</a>
+  </nav>
+</aside>
+
+<!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+<main id="main">
+
+<!-- ── 导言 ── -->
+<h1 id="intro">C/C++ 从零到高手<sub>一份可执行的修炼手册</sub></h1>
+
+<div class="card tip">
+<h4>如何使用这份讲义</h4>
+<p>
+这不是一本只读不做的教材。<strong>每学完一章，你必须亲手写完该章末尾的练习代码。</strong>
+编译它、调试它、让它崩溃再修复它——这才是学习 C/C++ 的唯一正确方式。
+</p>
+<p>
+C/C++ 不会帮你管理内存、不会阻止你写出 UB（未定义行为）、不会给你漂亮的报错信息。
+<em>它信任你。</em> 你要对得起这份信任。成为高手的标志不是「能用 C++ 写代码」，
+而是「能理解 <code>segfault</code> 时内存里发生了什么」「能看懂编译器生成的汇编长什么样」。
+</p>
+</div>
+
+<h2>高手的三阶段</h2>
+<table>
+<tr><th>阶段</th><th>目标</th><th>时间（建议）</th></tr>
+<tr><td><strong>第一阶段：生存</strong></td><td>能写正确的 C 代码，理解指针、内存、编译链接</td><td>4-6 周</td></tr>
+<tr><td><strong>第二阶段：掌控</strong></td><td>掌握 C++ 面向对象、模板、STL、RAII</td><td>8-12 周</td></tr>
+<tr><td><strong>第三阶段：精通</strong></td><td>多线程、系统编程、性能优化、看懂汇编</td><td>持续精进</td></tr>
+</table>
+
+<div class="card warn">
+<h4>核心原则：写代码 &gt; 看代码 &gt; 听课</h4>
+<p>
+这份讲义里的每一段示例代码，你都应该亲手敲一遍（不要复制粘贴）。
+当代码报错时，你学到的东西远比顺利运行时多。把编译器的每一个 warning 当作 bug 来对待。
+用 <code>-Wall -Wextra -Werror</code> 编译一切。
+</p>
+</div>
+
+<hr>
+
+<!-- ═══════════════ PART 1: C ═══════════════ -->
+
+<h2 id="ch01">第 1 章 · 环境搭建与第一个程序</h2>
+
+<h3>1.1 你需要安装什么</h3>
+<table>
+<tr><th>平台</th><th>编译器</th><th>安装方式</th></tr>
+<tr><td>macOS</td><td>Clang (推荐) / GCC</td><td><code>xcode-select --install</code> 或者 <code>brew install gcc</code></td></tr>
+<tr><td>Linux</td><td>GCC (推荐) / Clang</td><td><code>sudo apt install build-essential gdb</code></td></tr>
+<tr><td>Windows</td><td>MinGW-w64 或 MSVC</td><td>安装 Visual Studio Build Tools 或 MSYS2</td></tr>
+</table>
+
+<p>验证安装：</p>
+<pre><code><span class="co"># macOS / Linux</span>
+gcc --version    <span class="co"># 或者 clang --version</span>
+gdb --version    <span class="co"># 调试器</span></code></pre>
+
+<h3>1.2 第一个 C 程序</h3>
+<p>创建文件 <code>hello.c</code>：</p>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span>
+
+<span class="dt">int</span> <span class="fu">main</span>(<span class="dt">void</span>) {
+    <span class="fu">printf</span>(<span class="st">"Hello, World!</span><span class="pp">\n</span><span class="st">"</span>);
+    <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre>
+
+<p>编译并运行：</p>
+<pre><code>gcc -Wall -Wextra -Werror -o hello hello.c
+./hello
+<span class="co"># 输出: Hello, World!</span></code></pre>
+
+<div class="card tip">
+<h4>编译选项速查</h4>
+<ul>
+  <li><code>-Wall</code>：开启大部分常用警告</li>
+  <li><code>-Wextra</code>：开启额外警告</li>
+  <li><code>-Werror</code>：把所有警告当作错误处理（<strong>强烈推荐，别给自己留后路</strong>）</li>
+  <li><code>-g</code>：生成调试信息</li>
+  <li><code>-O0 / -O1 / -O2 / -O3</code>：优化级别，<code>-O0</code> 适合调试，<code>-O2</code> 适合发布</li>
+  <li><code>-std=c11 / -std=c17</code>：指定 C 标准版本</li>
+</ul>
+</div>
+
+<h3>1.3 编译的四个阶段</h3>
+<p>理解这个过程非常重要，它会在你遇到链接错误时帮你定位问题：</p>
+<ol>
+  <li><strong>预处理 (Preprocessing)</strong>：展开 <code>#include</code>、<code>#define</code>，生成 <code>.i</code> 文件</li>
+  <li><strong>编译 (Compilation)</strong>：把 <code>.i</code> 翻译成汇编代码 <code>.s</code></li>
+  <li><strong>汇编 (Assembly)</strong>：把 <code>.s</code> 转成目标文件 <code>.o</code></li>
+  <li><strong>链接 (Linking)</strong>：把多个 <code>.o</code> 和库链接成可执行文件</li>
+</ol>
+
+<pre><code><span class="co"># 手动走一遍全过程：</span>
+gcc -E hello.c -o hello.i       <span class="co"># 只看预处理结果</span>
+gcc -S hello.i -o hello.s       <span class="co"># 生成汇编代码</span>
+gcc -c hello.s -o hello.o       <span class="co"># 汇编成目标文件</span>
+gcc hello.o -o hello            <span class="co"># 链接成可执行文件</span></code></pre>
+
+<div class="card warn">
+<h4>练习 1-1</h4>
+<p>用 <code>gcc -E</code> 预处理 <code>#include &lt;stdio.h&gt;</code>，看看输出有多少行。<br>
+用 <code>gcc -S</code> 生成汇编代码，打开 <code>.s</code> 文件，试着找到 <code>main</code> 函数。</p>
+</div>
+
+<hr>
+
+<h2 id="ch02">第 2 章 · 数据类型、变量与常量</h2>
+
+<h3>2.1 基本数据类型</h3>
+<table>
+<tr><th>类型</th><th>典型大小</th><th>范围（64位系统）</th><th><code>printf</code> 格式</th></tr>
+<tr><td><code>char</code></td><td>1 byte</td><td>-128 ~ 127</td><td><code>%c</code> / <code>%hhd</code></td></tr>
+<tr><td><code>unsigned char</code></td><td>1 byte</td><td>0 ~ 255</td><td><code>%hhu</code></td></tr>
+<tr><td><code>short</code></td><td>2 bytes</td><td>-32,768 ~ 32,767</td><td><code>%hd</code></td></tr>
+<tr><td><code>int</code></td><td>4 bytes</td><td>±2.1×10⁹</td><td><code>%d</code> / <code>%i</code></td></tr>
+<tr><td><code>long</code></td><td>8 bytes (LP64)</td><td>±9.2×10¹⁸</td><td><code>%ld</code></td></tr>
+<tr><td><code>long long</code></td><td>8 bytes</td><td>±9.2×10¹⁸</td><td><code>%lld</code></td></tr>
+<tr><td><code>float</code></td><td>4 bytes</td><td>~7 位有效数字</td><td><code>%f</code></td></tr>
+<tr><td><code>double</code></td><td>8 bytes</td><td>~15 位有效数字</td><td><code>%lf</code></td></tr>
+<tr><td><code>size_t</code></td><td>8 bytes</td><td>无符号，用于sizeof结果</td><td><code>%zu</code></td></tr>
+</table>
+
+<div class="card warn">
+<h4>核心坑点</h4>
+<p><code>int</code> 的大小不是固定的！C 标准只规定 <code>int</code> 至少 16 位。在嵌入式设备上它可能是 2 字节。永远用 <code>sizeof()</code> 而不是硬编码假设。需要确定大小的类型时，使用 <code>stdint.h</code> 中的 <code>int32_t</code>、<code>uint64_t</code> 等。</p>
+</div>
+
+<h3>2.2 变量的声明与初始化</h3>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;stdint.h&gt;</span>
+
+<span class="dt">int</span> <span class="fu">main</span>(<span class="dt">void</span>) {
+    <span class="dt">int</span> a = <span class="nu">42</span>;                  <span class="co">// 声明 + 初始化</span>
+    <span class="dt">int</span> b;                       <span class="co">// 未初始化 = 垃圾值！</span>
+    <span class="dt">int</span> c = <span class="nu">0</span>;                   <span class="co">// 推荐：总是初始化</span>
+
+    <span class="dt">int32_t</span>  exact_32 = <span class="nu">100</span>;    <span class="co">// 精确 32 位有符号整数</span>
+    <span class="dt">uint64_t</span> exact_64 = <span class="nu">200</span>;    <span class="co">// 精确 64 位无符号整数</span>
+
+    <span class="dt">const</span> <span class="dt">int</span> PI = <span class="nu">3.14159</span>;    <span class="co">// 常量，不可修改</span>
+    <span class="co">// PI = 3;  // 编译错误！</span>
+
+    <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre>
+
+<h3>2.3 整数的有符号与无符号陷阱</h3>
+<pre><code><span class="dt">unsigned</span> <span class="dt">int</span> u = <span class="nu">0</span>;
+<span class="dt">int</span>          s = <span class="op">-</span><span class="nu">1</span>;
+
+<span class="kw">if</span> (s <span class="op">&lt;</span> u) {  <span class="co">// 隐式转换：s 被转成 unsigned，变成巨大的正数！</span>
+    <span class="fu">printf</span>(<span class="st">"这行不会执行！s 被转为 %u</span><span class="pp">\n</span><span class="st">"</span>, (<span class="dt">unsigned</span>)s);
+}
+
+<span class="co">// 倒序循环的正确写法：</span>
+<span class="kw">for</span> (<span class="dt">size_t</span> i = n; i<span class="op">--</span> <span class="op">&gt;</span> <span class="nu">0</span>; ) {  <span class="co">// i-- > 0 是 idiom</span>
+    <span class="co">// 当 i == 0 时，i-- 为 0，循环停止</span>
+}
+<span class="co">// 错误写法：for (size_t i = n-1; i >= 0; i--) // 死循环！因为 size_t 永远 >= 0</span></code></pre>
+
+<div class="card danger">
+<h4>练习 2-1：找出 bug</h4>
+<pre><code><span class="kw">for</span> (<span class="dt">unsigned</span> <span class="dt">int</span> i = <span class="nu">10</span>; i <span class="op">&gt;=</span> <span class="nu">0</span>; i<span class="op">--</span>) {
+    <span class="fu">printf</span>(<span class="st">"%u</span><span class="pp">\n</span><span class="st">"</span>, i);
+}</code></pre>
+<p>这段代码有什么问题？写一个修复版本。</p>
+</div>
+
+<hr>
+
+<h2 id="ch03">第 3 章 · 运算符与表达式</h2>
+
+<h3>3.1 位运算符（C 的灵魂技能之一）</h3>
+<table>
+<tr><th>运算符</th><th>含义</th><th>示例</th><th>结果</th></tr>
+<tr><td><code>&amp;</code></td><td>按位与</td><td><code>0b1100 &amp; 0b1010</code></td><td><code>0b1000</code></td></tr>
+<tr><td><code>|</code></td><td>按位或</td><td><code>0b1100 | 0b1010</code></td><td><code>0b1110</code></td></tr>
+<tr><td><code>^</code></td><td>按位异或</td><td><code>0b1100 ^ 0b1010</code></td><td><code>0b0110</code></td></tr>
+<tr><td><code>~</code></td><td>按位取反</td><td><code>~0b0000</code></td><td><code>0b1111</code>（全 1）</td></tr>
+<tr><td><code>&lt;&lt;</code></td><td>左移</td><td><code>1 &lt;&lt; 3</code></td><td><code>8</code></td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>右移</td><td><code>8 &gt;&gt; 2</code></td><td><code>2</code></td></tr>
+</table>
+
+<pre><code><span class="co">// 常见位操作 idioms：</span>
+<span class="dt">int</span> x = <span class="nu">0b0010</span>;
+
+<span class="co">// 检查第 n 位是否为 1</span>
+<span class="dt">int</span> is_set = (x <span class="op">&amp;</span> (<span class="nu">1</span> <span class="op">&lt;&lt;</span> <span class="nu">2</span>)) <span class="op">!=</span> <span class="nu">0</span>;   <span class="co">// 检查 bit 2</span>
+
+<span class="co">// 设置第 n 位为 1</span>
+x <span class="op">|=</span> (<span class="nu">1</span> <span class="op">&lt;&lt;</span> <span class="nu">3</span>);                       <span class="co">// 设置 bit 3</span>
+
+<span class="co">// 清除第 n 位</span>
+x <span class="op">&amp;=</span> <span class="op">~</span>(<span class="nu">1</span> <span class="op">&lt;&lt;</span> <span class="nu">2</span>);                      <span class="co">// 清除 bit 2</span>
+
+<span class="co">// 翻转第 n 位</span>
+x <span class="op">^=</span> (<span class="nu">1</span> <span class="op">&lt;&lt;</span> <span class="nu">1</span>);                       <span class="co">// 翻转 bit 1</span>
+
+<span class="co">// 检查是否为 2 的幂</span>
+<span class="dt">int</span> is_power_of_2 = (x <span class="op">&amp;</span> (x <span class="op">-</span> <span class="nu">1</span>)) <span class="op">==</span> <span class="nu">0</span> <span class="op">&amp;&amp;</span> x <span class="op">!=</span> <span class="nu">0</span>;
+
+<span class="co">// 清除最低位的 1</span>
+x <span class="op">&amp;=</span> (x <span class="op">-</span> <span class="nu">1</span>);
+
+<span class="co">// 快速乘除 2 的幂</span>
+<span class="dt">int</span> doubled  = x <span class="op">&lt;&lt;</span> <span class="nu">1</span>;  <span class="co">// x * 2</span>
+<span class="dt">int</span> halved   = x <span class="op">&gt;&gt;</span> <span class="nu">1</span>;  <span class="co">// x / 2</span></code></pre>
+
+<h3>3.2 运算符优先级（坑最多的知识点）</h3>
+<p>记住这个大原则：<strong>不确定优先级时，加括号。</strong></p>
+<pre><code><span class="co">// 经典 bug：</span>
+<span class="dt">int</span> result = x <span class="op">&amp;</span> <span class="nu">1</span> <span class="op">==</span> <span class="nu">0</span>;    <span class="co">// 错误！== 优先级高于 &amp;</span>
+<span class="co">// 等价于: x &amp; (1 == 0)</span>
+
+<span class="co">// 正确写法：</span>
+<span class="dt">int</span> result = (x <span class="op">&amp;</span> <span class="nu">1</span>) <span class="op">==</span> <span class="nu">0</span>;</code></pre>
+
+<div class="card warn">
+<h4>练习 3-1</h4>
+<p>实现函数 <code>unsigned int count_bits(unsigned int n)</code>，返回 n 的二进制表示中 1 的个数（popcount）。<br>
+尝试至少三种写法：逐位检查法、<code>n &amp; (n-1)</code> 法、查表法。比较它们的性能差异。</p>
+</div>
+
+<hr>
+
+<h2 id="ch04">第 4 章 · 控制流：分支与循环</h2>
+
+<h3>4.1 switch 的 fall-through 与跳转表</h3>
+<pre><code><span class="dt">int</span> <span class="fu">days_in_month</span>(<span class="dt">int</span> month) {
+    <span class="kw">switch</span> (month) {
+        <span class="kw">case</span> <span class="nu">1</span>:  <span class="kw">case</span> <span class="nu">3</span>:  <span class="kw">case</span> <span class="nu">5</span>:
+        <span class="kw">case</span> <span class="nu">7</span>:  <span class="kw">case</span> <span class="nu">8</span>:  <span class="kw">case</span> <span class="nu">10</span>:
+        <span class="kw">case</span> <span class="nu">12</span>:
+            <span class="kw">return</span> <span class="nu">31</span>;   <span class="co">// 有意使用 fall-through</span>
+        <span class="kw">case</span> <span class="nu">4</span>:  <span class="kw">case</span> <span class="nu">6</span>:  <span class="kw">case</span> <span class="nu">9</span>:
+        <span class="kw">case</span> <span class="nu">11</span>:
+            <span class="kw">return</span> <span class="nu">30</span>;
+        <span class="kw">case</span> <span class="nu">2</span>:
+            <span class="kw">return</span> <span class="nu">28</span>;   <span class="co">// 简化处理</span>
+        <span class="kw">default</span>:
+            <span class="kw">return</span> <span class="op">-</span><span class="nu">1</span>;   <span class="co">// 非法输入</span>
+    }
+}</code></pre>
+
+<h3>4.2 循环性能优化常识</h3>
+<pre><code><span class="co">// ❌ 每次循环都调用 strlen，O(n²)：</span>
+<span class="kw">for</span> (<span class="dt">size_t</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> <span class="fu">strlen</span>(s); i<span class="op">++</span>) { ... }
+
+<span class="co">// ✅ 缓存长度，O(n)：</span>
+<span class="dt">size_t</span> len = <span class="fu">strlen</span>(s);
+<span class="kw">for</span> (<span class="dt">size_t</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> len; i<span class="op">++</span>) { ... }</code></pre>
+
+<hr>
+
+<h2 id="ch05">第 5 章 · 函数与作用域</h2>
+
+<h3>5.1 函数声明与定义分离</h3>
+<pre><code><span class="co">// ── math_utils.h (头文件: 接口声明) ──</span>
+<span class="pp">#ifndef</span> MATH_UTILS_H   <span class="co">// include guard，防止重复包含</span>
+<span class="pp">#define</span> MATH_UTILS_H
+
+<span class="dt">int</span> <span class="fu">add</span>(<span class="dt">int</span> a, <span class="dt">int</span> b);      <span class="co">// 声明（原型）</span>
+<span class="dt">int</span> <span class="fu">multiply</span>(<span class="dt">int</span> a, <span class="dt">int</span> b);
+
+<span class="pp">#endif</span>
+
+<span class="co">// ── math_utils.c (源文件: 实现) ──</span>
+<span class="pp">#include</span> <span class="st">"math_utils.h"</span>
+
+<span class="dt">int</span> <span class="fu">add</span>(<span class="dt">int</span> a, <span class="dt">int</span> b) {
+    <span class="kw">return</span> a <span class="op">+</span> b;
+}
+
+<span class="dt">int</span> <span class="fu">multiply</span>(<span class="dt">int</span> a, <span class="dt">int</span> b) {
+    <span class="kw">return</span> a <span class="op">*</span> b;
+}
+
+<span class="co">// ── main.c ──</span>
+<span class="pp">#include</span> <span class="st">"math_utils.h"</span>
+
+<span class="dt">int</span> <span class="fu">main</span>(<span class="dt">void</span>) {
+    <span class="dt">int</span> result = <span class="fu">add</span>(<span class="nu">3</span>, <span class="nu">4</span>);
+    <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre>
+
+<p>编译时需要把所有 <code>.c</code> 文件一起编译：</p>
+<pre><code>gcc -Wall -Wextra -Werror -o program main.c math_utils.c</code></pre>
+
+<h3>5.2 存储类别：static 的三种含义</h3>
+<pre><code><span class="co">// 含义 1：函数内的 static 变量 —— 生命周期 = 整个程序运行期间</span>
+<span class="dt">int</span> <span class="fu">counter</span>(<span class="dt">void</span>) {
+    <span class="kw">static</span> <span class="dt">int</span> count = <span class="nu">0</span>;  <span class="co">// 只初始化一次！</span>
+    <span class="kw">return</span> <span class="op">++</span>count;
+}
+
+<span class="co">// 含义 2：文件作用域的 static 函数/变量 —— 只在当前 .c 文件内可见</span>
+<span class="kw">static</span> <span class="dt">int</span> <span class="fu">internal_helper</span>(<span class="dt">void</span>) {  <span class="co">// 外部不可见</span>
+    <span class="kw">return</span> <span class="nu">42</span>;
+}
+
+<span class="co">// 含义 3：static 全局变量 —— 内部链接，每个 .c 各有自己的副本</span>
+<span class="kw">static</span> <span class="dt">int</span> module_level_var = <span class="nu">0</span>;</code></pre>
+
+<h3>5.3 递归与栈溢出</h3>
+<pre><code><span class="co">// 递归阶乘（简洁但有栈溢出风险）</span>
+<span class="dt">int</span> <span class="fu">factorial</span>(<span class="dt">int</span> n) {
+    <span class="kw">if</span> (n <span class="op">&lt;=</span> <span class="nu">1</span>) <span class="kw">return</span> <span class="nu">1</span>;
+    <span class="kw">return</span> n <span class="op">*</span> <span class="fu">factorial</span>(n <span class="op">-</span> <span class="nu">1</span>);
+}
+
+<span class="co">// 尾递归优化（编译器可将其转为循环）</span>
+<span class="dt">int</span> <span class="fu">factorial_tail</span>(<span class="dt">int</span> n, <span class="dt">int</span> acc) {
+    <span class="kw">if</span> (n <span class="op">&lt;=</span> <span class="nu">1</span>) <span class="kw">return</span> acc;
+    <span class="kw">return</span> <span class="fu">factorial_tail</span>(n <span class="op">-</span> <span class="nu">1</span>, n <span class="op">*</span> acc);
+}
+<span class="co">// 调用: factorial_tail(5, 1)</span></code></pre>
+
+<div class="card warn">
+<h4>练习 5-1：递归下降解析器</h4>
+<p>实现函数 <code>double evaluate(const char* expr)</code>，计算只含 <code>+ - * /</code> 和括号的算术表达式。<br>
+例如：<code>evaluate("(1+2)*3")</code> 返回 <code>9.0</code>。<br>
+提示：用递归处理运算符优先级。</p>
+</div>
+
+<hr>
+
+<h2 id="ch06">第 6 章 · 数组与字符串</h2>
+
+<h3>6.1 数组即指针（几乎）</h3>
+<pre><code><span class="dt">int</span> arr[<span class="nu">5</span>] = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>};
+
+<span class="co">// 以下三条等价（当 arr 在表达式中时，退化为指向首元素的指针）：</span>
+<span class="dt">int</span> <span class="op">*</span>p = arr;
+<span class="dt">int</span> <span class="op">*</span>p = <span class="op">&amp;</span>arr[<span class="nu">0</span>];
+<span class="dt">int</span> <span class="op">*</span>p = <span class="op">&amp;</span>arr;  <span class="co">// &amp;arr 的类型是 int(*)[5]，不是 int*</span>
+
+<span class="co">// arr[i] 等价于 *(arr + i)</span>
+<span class="co">// 所以 i[arr] 也能编译通过：i[arr] == *(i + arr)</span>
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, <span class="nu">3</span>[arr]);  <span class="co">// 输出 4！不要这么写，但要知道为什么可以</span></code></pre>
+
+<div class="card danger">
+<h4>关键区别：sizeof</h4>
+<pre><code><span class="dt">int</span>  arr[<span class="nu">10</span>];
+<span class="dt">int</span> <span class="op">*</span>ptr = arr;
+
+<span class="fu">printf</span>(<span class="st">"%zu</span><span class="pp">\n</span><span class="st">"</span>, <span class="kw">sizeof</span>(arr));  <span class="co">// 40 (10 * 4)</span>
+<span class="fu">printf</span>(<span class="st">"%zu</span><span class="pp">\n</span><span class="st">"</span>, <span class="kw">sizeof</span>(ptr));  <span class="co">// 8  (指针大小)</span></code></pre>
+<p>数组作为函数参数传递时，退化为指针，<code>sizeof</code> 不再返回数组大小。这就是为什么函数需要额外传递长度参数。</p>
+</div>
+
+<h3>6.2 C 字符串：以 '\0' 结尾的字符数组</h3>
+<pre><code><span class="dt">char</span> s1[] = <span class="st">"hello"</span>;          <span class="co">// 6 bytes: h e l l o \0</span>
+<span class="dt">char</span> s2[<span class="nu">6</span>] = {<span class="st">'h'</span>,<span class="st">'e'</span>,<span class="st">'l'</span>,<span class="st">'l'</span>,<span class="st">'o'</span>,<span class="st">'\0'</span>};
+<span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>s3 = <span class="st">"hello"</span>;   <span class="co">// 指向只读字符串字面量,不可修改</span>
+
+<span class="co">// 常用字符串函数 (需要 #include &lt;string.h&gt;)</span>
+<span class="fu">strlen</span>(s);       <span class="co">// 长度(不含'\0')</span>
+<span class="fu">strcpy</span>(dst, src); <span class="co">// 复制 —— 危险！不检查边界</span>
+<span class="fu">strncpy</span>(dst, src, n); <span class="co">// 安全复制，但可能不添加'\0'</span>
+<span class="fu">strcmp</span>(a, b);    <span class="co">// 比较，返回 0 表示相等</span>
+<span class="fu">strcat</span>(dst, src); <span class="co">// 拼接 —— 同样危险</span>
+<span class="fu">strchr</span>(s, c);    <span class="co">// 查找字符</span>
+<span class="fu">strstr</span>(h, n);    <span class="co">// 查找子串</span></code></pre>
+
+<div class="card danger">
+<h4>永远不要用 gets()</h4>
+<p><code>gets()</code> 无法限制输入长度，是缓冲区溢出漏洞的经典来源。C11 标准甚至把它删除了。用 <code>fgets(buf, size, stdin)</code> 替代。</p>
+</div>
+
+<div class="card warn">
+<h4>练习 6-1：实现 string 库</h4>
+<p>自己实现 <code>my_strlen</code>、<code>my_strcpy</code>、<code>my_strcmp</code>、<code>my_strcat</code>、<code>my_strchr</code>。<br>
+写好后用 <code>assert</code> 和标准库版本对比测试。这是理解指针和字符串的最佳练习。</p>
+</div>
+
+<hr>
+
+<h2 id="ch07">第 7 章 · 指针 — C 语言的灵魂</h2>
+
+<div class="card tip">
+<h4>指针的本质就三句话</h4>
+<ol>
+  <li><strong>指针是一个变量，它的值是另一个变量的地址。</strong></li>
+  <li><strong><code>*p</code> 是「去 p 存的那个地址，取出里面的值」（解引用）。</strong></li>
+  <li><strong><code>&amp;x</code> 是「取 x 变量的地址」。</strong></li>
+</ol>
+<p>如果你把这三句话烙在脑子里，指针就已经会了一半。</p>
+</div>
+
+<h3>7.1 指针基础</h3>
+<pre><code><span class="dt">int</span> x = <span class="nu">42</span>;
+<span class="dt">int</span> <span class="op">*</span>p = <span class="op">&amp;</span>x;     <span class="co">// p 存储了 x 的地址</span>
+
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, x);    <span class="co">// 42</span>
+<span class="fu">printf</span>(<span class="st">"%p</span><span class="pp">\n</span><span class="st">"</span>, p);    <span class="co">// 某个地址，比如 0x7ffc8c3a1b2c</span>
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, <span class="op">*</span>p);   <span class="co">// 42 (解引用：拿到 p 指向的那个值)</span>
+
+<span class="op">*</span>p = <span class="nu">100</span>;          <span class="co">// 通过指针修改 x 的值</span>
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, x);    <span class="co">// 100</span></code></pre>
+
+<h3>7.2 指针的指针（多级间接引用）</h3>
+<pre><code><span class="dt">int</span>   x  = <span class="nu">10</span>;
+<span class="dt">int</span>  <span class="op">*</span>p  = <span class="op">&amp;</span>x;    <span class="co">// p  指向 x</span>
+<span class="dt">int</span> <span class="op">**</span>pp = <span class="op">&amp;</span>p;    <span class="co">// pp 指向 p</span>
+
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, <span class="op">**</span>pp);  <span class="co">// 10</span>
+<span class="op">**</span>pp = <span class="nu">20</span>;
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, x);     <span class="co">// 20</span></code></pre>
+
+<h3>7.3 指针与数组的关系</h3>
+<pre><code><span class="dt">int</span> arr[<span class="nu">5</span>] = {<span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">30</span>, <span class="nu">40</span>, <span class="nu">50</span>};
+<span class="dt">int</span> <span class="op">*</span>p = arr;            <span class="co">// 指向首元素</span>
+
+<span class="co">// 指针算术：p + n 不是加 n 个字节，而是加 n 个元素</span>
+<span class="co">// 即 p + n = (char*)p + n * sizeof(*p)</span>
+
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, <span class="op">*</span>(p <span class="op">+</span> <span class="nu">3</span>));  <span class="co">// 40 (等价于 p[3])</span>
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, p[<span class="nu">3</span>]);        <span class="co">// 40 (等价于 *(p + 3))</span>
+
+<span class="co">// 指针相减：得到元素个数</span>
+<span class="dt">ptrdiff_t</span> diff = <span class="op">&amp;</span>arr[<span class="nu">4</span>] <span class="op">-</span> <span class="op">&amp;</span>arr[<span class="nu">1</span>];  <span class="co">// 3</span></code></pre>
+
+<h3>7.4 void* 泛型指针</h3>
+<pre><code><span class="co">// void* 可以存储任何类型的地址，但不能直接解引用</span>
+<span class="dt">void</span> <span class="op">*</span>vp;
+<span class="dt">int</span>  x = <span class="nu">42</span>;
+vp = <span class="op">&amp;</span>x;
+
+<span class="co">// 必须先转换为具体类型才能解引用</span>
+<span class="dt">int</span> <span class="op">*</span>ip = (<span class="dt">int</span><span class="op">*</span>)vp;
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, <span class="op">*</span>ip);  <span class="co">// 42</span></code></pre>
+
+<h3>7.5 NULL 指针与野指针</h3>
+<pre><code><span class="dt">int</span> <span class="op">*</span>p1 = <span class="cn">NULL</span>;    <span class="co">// 空指针，安全的</span>
+<span class="dt">int</span> <span class="op">*</span>p2;            <span class="co">// 未初始化，野指针！解引用 = 未定义行为</span>
+
+<span class="co">// 每次解引用前检查：</span>
+<span class="kw">if</span> (p1 <span class="op">!=</span> <span class="cn">NULL</span>) {
+    <span class="op">*</span>p1 = <span class="nu">10</span>;  <span class="co">// 安全</span>
+}
+
+<span class="co">// free 之后要把指针置为 NULL，避免悬空指针</span>
+<span class="fu">free</span>(p);
+p = <span class="cn">NULL</span>;</code></pre>
+
+<div class="card warn">
+<h4>练习 7-1：swap 与指针</h4>
+<p>实现 <code>void swap(int* a, int* b)</code>，交换两个整数的值。<br>
+再实现 <code>void reverse_array(int* arr, size_t len)</code>，用指针（不用下标）反转数组。<br>
+最后实现 <code>void swap_generic(void* a, void* b, size_t size)</code>，交换任意类型的两个值。</p>
+</div>
+
+<hr>
+
+<h2 id="ch08">第 8 章 · 动态内存管理</h2>
+
+<div class="card tip">
+<h4>内存的四个区域</h4>
+<table>
+<tr><th>区域</th><th>管理方式</th><th>生命周期</th></tr>
+<tr><td><strong>栈 (Stack)</strong></td><td>编译器自动管理</td><td>函数返回时自动释放</td></tr>
+<tr><td><strong>堆 (Heap)</strong></td><td>程序员手动 malloc/free</td><td>直到 free 被调用</td></tr>
+<tr><td><strong>全局/静态区</strong></td><td>编译器自动管理</td><td>整个程序运行期间</td></tr>
+<tr><td><strong>代码区</strong></td><td>只读，存储指令</td><td>整个程序运行期间</td></tr>
+</table>
+</div>
+
+<h3>8.1 malloc / calloc / realloc / free</h3>
+<pre><code><span class="co">// malloc：分配不初始化的内存</span>
+<span class="dt">int</span> <span class="op">*</span>arr = (<span class="dt">int</span><span class="op">*</span>)<span class="fu">malloc</span>(<span class="nu">10</span> <span class="op">*</span> <span class="kw">sizeof</span>(<span class="dt">int</span>));
+<span class="kw">if</span> (arr <span class="op">==</span> <span class="cn">NULL</span>) {
+    <span class="co">// 内存分配失败！必须处理</span>
+    <span class="fu">fprintf</span>(<span class="kw">stderr</span>, <span class="st">"malloc failed</span><span class="pp">\n</span><span class="st">"</span>);
+    <span class="kw">return</span> <span class="nu">1</span>;
+}
+
+<span class="co">// calloc：分配并清零内存</span>
+<span class="dt">int</span> <span class="op">*</span>zeros = (<span class="dt">int</span><span class="op">*</span>)<span class="fu">calloc</span>(<span class="nu">10</span>, <span class="kw">sizeof</span>(<span class="dt">int</span>));
+
+<span class="co">// realloc：重新调整已分配内存的大小</span>
+<span class="dt">int</span> <span class="op">*</span>tmp = (<span class="dt">int</span><span class="op">*</span>)<span class="fu">realloc</span>(arr, <span class="nu">20</span> <span class="op">*</span> <span class="kw">sizeof</span>(<span class="dt">int</span>));
+<span class="kw">if</span> (tmp <span class="op">==</span> <span class="cn">NULL</span>) {
+    <span class="co">// realloc 失败，原内存块仍然有效！</span>
+    <span class="fu">free</span>(arr); <span class="kw">return</span> <span class="nu">1</span>;
+}
+arr = tmp;
+
+<span class="co">// 用完后释放</span>
+<span class="fu">free</span>(arr);
+arr = <span class="cn">NULL</span>;  <span class="co">// 防止悬空指针</span>
+<span class="fu">free</span>(zeros);
+zeros = <span class="cn">NULL</span>;</code></pre>
+
+<h3>8.2 常见内存错误</h3>
+<pre><code><span class="co">// ❌ 忘记检查 malloc 返回值</span>
+<span class="dt">int</span> <span class="op">*</span>p = (<span class="dt">int</span><span class="op">*</span>)<span class="fu">malloc</span>(<span class="nu">999999999999999</span>);
+p[<span class="nu">0</span>] = <span class="nu">42</span>;  <span class="co">// 如果 malloc 返回 NULL，这里崩溃</span>
+
+<span class="co">// ❌ 内存泄漏</span>
+<span class="dt">void</span> <span class="fu">leak</span>(<span class="dt">void</span>) {
+    <span class="dt">int</span> <span class="op">*</span>p = (<span class="dt">int</span><span class="op">*</span>)<span class="fu">malloc</span>(<span class="nu">100</span>);
+    <span class="co">// 忘了 free(p)，函数返回后这 100 字节永远丢失</span>
+}
+
+<span class="co">// ❌ 使用已释放的内存 (use-after-free)</span>
+<span class="fu">free</span>(p);
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, p[<span class="nu">0</span>]);  <span class="co">// 未定义行为</span>
+
+<span class="co">// ❌ 重复释放 (double-free)</span>
+<span class="fu">free</span>(p);
+<span class="fu">free</span>(p);  <span class="co">// 未定义行为，通常崩溃</span>
+
+<span class="co">// ❌ 越界写入</span>
+<span class="dt">int</span> <span class="op">*</span>arr = (<span class="dt">int</span><span class="op">*</span>)<span class="fu">malloc</span>(<span class="nu">5</span> <span class="op">*</span> <span class="kw">sizeof</span>(<span class="dt">int</span>));
+arr[<span class="nu">5</span>] = <span class="nu">100</span>;  <span class="co">// 越界！</span></code></pre>
+
+<div class="card tip">
+<h4>工具：AddressSanitizer (ASan)</h4>
+<p>用 <code>gcc -fsanitize=address -g myprog.c -o myprog</code> 编译。<br>
+ASan 能在运行时精准报告：heap buffer overflow、stack buffer overflow、use-after-free、double-free、memory leak。<br>
+<strong>这是你每天都要用的工具。</strong></p>
+</div>
+
+<div class="card warn">
+<h4>练习 8-1：实现动态数组</h4>
+<p>用一个 <code>struct</code> 封装一个动态数组，支持 <code>push_back</code>（末尾追加）、<code>pop_back</code>、<code>get(index)</code>、<code>size()</code>、<code>reserve(capacity)</code>。<br>
+数组容量不足时自动扩容（通常扩到 2 倍）。这就是 <code>std::vector</code> 的微型实现。<br>
+完成后用 ASan 验证没有内存错误。</p>
+</div>
+
+<hr>
+
+<h2 id="ch09">第 9 章 · 结构体、联合体、枚举</h2>
+
+<h3>9.1 结构体定义与内存对齐</h3>
+<pre><code><span class="kw">struct</span> Point {
+    <span class="dt">int</span> x;
+    <span class="dt">int</span> y;
+};
+
+<span class="co">// 使用 typedef 简化</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="dt">char</span> <span class="op">*</span>name;
+    <span class="dt">int</span>   age;
+    <span class="dt">double</span> salary;
+} Employee;
+
+<span class="dt">int</span> <span class="fu">main</span>(<span class="dt">void</span>) {
+    <span class="kw">struct</span> Point p = {<span class="nu">10</span>, <span class="nu">20</span>};
+    <span class="kw">struct</span> Point <span class="op">*</span>pp = <span class="op">&amp;</span>p;
+    <span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, pp<span class="op">-&gt;</span>x);  <span class="co">// 10 (箭头操作符 = (*pp).x)</span>
+
+    Employee emp = {<span class="st">"Alice"</span>, <span class="nu">30</span>, <span class="nu">80000.0</span>};
+    <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre>
+
+<div class="card danger">
+<h4>内存对齐 —— 面试必考</h4>
+<pre><code><span class="kw">struct</span> A {
+    <span class="dt">char</span>  c;   <span class="co">// 1 byte</span>
+    <span class="dt">int</span>   i;   <span class="co">// 4 bytes</span>
+    <span class="dt">short</span> s;   <span class="co">// 2 bytes</span>
+};
+<span class="fu">printf</span>(<span class="st">"%zu</span><span class="pp">\n</span><span class="st">"</span>, <span class="kw">sizeof</span>(<span class="kw">struct</span> A));  <span class="co">// 12，不是 7！</span>
+
+<span class="kw">struct</span> B {
+    <span class="dt">int</span>   i;   <span class="co">// 4 bytes</span>
+    <span class="dt">short</span> s;   <span class="co">// 2 bytes</span>
+    <span class="dt">char</span>  c;   <span class="co">// 1 byte</span>
+};
+<span class="fu">printf</span>(<span class="st">"%zu</span><span class="pp">\n</span><span class="st">"</span>, <span class="kw">sizeof</span>(<span class="kw">struct</span> B));  <span class="co">// 8！字段顺序影响大小</span></code></pre>
+<p>规则：每个成员的地址必须是其类型大小的整数倍（在起始地址上）。结构体总大小是最大对齐要求的整数倍。<br>
+<strong>优化技巧：把最大的成员放在最前面，可以减少 padding。</strong></p>
+</div>
+
+<h3>9.2 联合体 (union)</h3>
+<pre><code><span class="kw">union</span> Value {
+    <span class="dt">int</span>    i;
+    <span class="dt">double</span> d;
+    <span class="dt">char</span>   c;
+};
+<span class="co">// sizeof(union Value) == max(sizeof(int), sizeof(double), sizeof(char)) == 8</span>
+<span class="co">// 所有成员共用同一块内存！</span>
+
+<span class="kw">union</span> Value v;
+v.i = <span class="nu">42</span>;
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, v.i);   <span class="co">// 42</span>
+v.d = <span class="nu">3.14</span>;
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, v.i);   <span class="co">// 垃圾值！v.i 被覆盖了</span></code></pre>
+
+<h3>9.3 枚举 (enum)</h3>
+<pre><code><span class="kw">typedef</span> <span class="kw">enum</span> {
+    STATUS_OK       = <span class="nu">200</span>,
+    STATUS_NOTFOUND = <span class="nu">404</span>,
+    STATUS_ERROR    = <span class="nu">500</span>,
+} HttpStatus;
+
+HttpStatus s = STATUS_OK;
+<span class="kw">switch</span> (s) {
+    <span class="kw">case</span> STATUS_OK:       <span class="co">/* ... */</span> <span class="kw">break</span>;
+    <span class="kw">case</span> STATUS_NOTFOUND: <span class="co">/* ... */</span> <span class="kw">break</span>;
+    <span class="kw">case</span> STATUS_ERROR:    <span class="co">/* ... */</span> <span class="kw">break</span>;
+}</code></pre>
+
+<hr>
+
+<h2 id="ch10">第 10 章 · 文件 I/O</h2>
+
+<pre><code><span class="co">// 写入文件</span>
+<span class="dt">FILE</span> <span class="op">*</span>fp = <span class="fu">fopen</span>(<span class="st">"data.txt"</span>, <span class="st">"w"</span>);  <span class="co">// "w" = 写入，覆盖</span>
+<span class="kw">if</span> (fp <span class="op">==</span> <span class="cn">NULL</span>) { <span class="fu">perror</span>(<span class="st">"fopen"</span>); <span class="kw">return</span> <span class="nu">1</span>; }
+<span class="fu">fprintf</span>(fp, <span class="st">"Hello, %s!</span><span class="pp">\n</span><span class="st">"</span>, <span class="st">"World"</span>);
+<span class="fu">fclose</span>(fp);
+
+<span class="co">// 读取文件</span>
+fp = <span class="fu">fopen</span>(<span class="st">"data.txt"</span>, <span class="st">"r"</span>);  <span class="co">// "r" = 读取</span>
+<span class="kw">if</span> (fp <span class="op">==</span> <span class="cn">NULL</span>) { <span class="fu">perror</span>(<span class="st">"fopen"</span>); <span class="kw">return</span> <span class="nu">1</span>; }
+<span class="dt">char</span> buf[<span class="nu">256</span>];
+<span class="kw">while</span> (<span class="fu">fgets</span>(buf, <span class="kw">sizeof</span>(buf), fp) <span class="op">!=</span> <span class="cn">NULL</span>) {
+    <span class="fu">printf</span>(<span class="st">"%s"</span>, buf);
+}
+<span class="fu">fclose</span>(fp);
+
+<span class="co">// 二进制读写</span>
+<span class="dt">int</span> data[] = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>};
+fp = <span class="fu">fopen</span>(<span class="st">"data.bin"</span>, <span class="st">"wb"</span>);
+<span class="fu">fwrite</span>(data, <span class="kw">sizeof</span>(<span class="dt">int</span>), <span class="nu">4</span>, fp);
+<span class="fu">fclose</span>(fp);
+
+<span class="co">// 打开模式速查：</span>
+<span class="co">// "r"  只读, "w"  只写(覆盖), "a"  追加</span>
+<span class="co">// "r+" 读写, "w+" 读写(覆盖), "a+" 读写(追加)</span>
+<span class="co">// "rb" 二进制读, "wb" 二进制写</span></code></pre>
+
+<hr>
+
+<h2 id="ch11">第 11 章 · 预处理器与宏</h2>
+
+<pre><code><span class="co">// 对象宏</span>
+<span class="pp">#define</span> BUFFER_SIZE <span class="nu">1024</span>
+<span class="pp">#define</span> PI         <span class="nu">3.14159265359</span>
+
+<span class="co">// 函数宏 —— 注意：每个参数都要加括号！</span>
+<span class="pp">#define</span> MAX(a, b) ((a) <span class="op">&gt;</span> (b) <span class="op">?</span> (a) : (b))
+<span class="pp">#define</span> SQUARE(x) ((x) <span class="op">*</span> (x))
+
+<span class="co">// 如果忘了加括号会怎样？</span>
+<span class="pp">#define</span> BAD_SQUARE(x) (x <span class="op">*</span> x)
+<span class="co">// BAD_SQUARE(1+2) → (1+2 * 1+2) = 5，不是 9！</span>
+
+<span class="co">// 多语句宏：用 do-while(0) 包裹</span>
+<span class="pp">#define</span> SWAP(a, b) <span class="kw">do</span> { \
+    <span class="kw">typeof</span>(a) _tmp = (a); \
+    (a) = (b); \
+    (b) = _tmp; \
+} <span class="kw">while</span>(<span class="nu">0</span>)</code></pre>
+
+<div class="card warn">
+<h4>宏 vs 函数 vs const 变量</h4>
+<ul>
+  <li><strong>宏</strong>：预处理阶段文本替换，无类型检查，无法调试，可能产生副作用</li>
+  <li><strong>const 变量</strong>：有类型，可调试，建议替代对象宏</li>
+  <li><strong>inline 函数</strong>：有类型检查，可调试，建议替代函数宏</li>
+</ul>
+<p>现代 C 编程原则：能用 <code>const</code>/<code>enum</code>/<code>inline</code> 的地方，就不要用宏。</p>
+</div>
+
+<hr>
+
+<h2 id="ch12">第 12 章 · 高级指针：函数指针与回调</h2>
+
+<h3>12.1 函数指针基础</h3>
+<pre><code><span class="co">// 声明函数指针的语法（复杂但有规律）</span>
+<span class="dt">int</span> (<span class="op">*</span>func_ptr)(<span class="dt">int</span>, <span class="dt">int</span>);  <span class="co">// 指向 int xxx(int, int) 函数的指针</span>
+
+<span class="co">// 使用示例：</span>
+<span class="dt">int</span> <span class="fu">add</span>(<span class="dt">int</span> a, <span class="dt">int</span> b) { <span class="kw">return</span> a <span class="op">+</span> b; }
+<span class="dt">int</span> <span class="fu">sub</span>(<span class="dt">int</span> a, <span class="dt">int</span> b) { <span class="kw">return</span> a <span class="op">-</span> b; }
+
+<span class="dt">int</span> (<span class="op">*</span>op)(<span class="dt">int</span>, <span class="dt">int</span>);
+op = add;
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, <span class="fu">op</span>(<span class="nu">5</span>, <span class="nu">3</span>));  <span class="co">// 8</span>
+op = sub;
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, <span class="fu">op</span>(<span class="nu">5</span>, <span class="nu">3</span>));  <span class="co">// 2</span></code></pre>
+
+<h3>12.2 qsort —— 标准库中的回调典范</h3>
+<pre><code><span class="dt">int</span> <span class="fu">compare_int</span>(<span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>a, <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>b) {
+    <span class="dt">int</span> ia = <span class="op">*</span>(<span class="dt">const</span> <span class="dt">int</span><span class="op">*</span>)a;
+    <span class="dt">int</span> ib = <span class="op">*</span>(<span class="dt">const</span> <span class="dt">int</span><span class="op">*</span>)b;
+    <span class="kw">return</span> (ia <span class="op">&gt;</span> ib) <span class="op">-</span> (ia <span class="op">&lt;</span> ib);  <span class="co">// 安全的比较返回</span>
+}
+
+<span class="dt">int</span> arr[] = {<span class="nu">3</span>, <span class="nu">1</span>, <span class="nu">4</span>, <span class="nu">1</span>, <span class="nu">5</span>, <span class="nu">9</span>};
+<span class="fu">qsort</span>(arr, <span class="nu">6</span>, <span class="kw">sizeof</span>(<span class="dt">int</span>), compare_int);</code></pre>
+
+<h3>12.3 函数指针数组实现状态机</h3>
+<pre><code><span class="kw">typedef</span> <span class="dt">void</span> (<span class="op">*</span>StateFn)(<span class="dt">void</span>);
+
+<span class="dt">void</span> <span class="fu">state_idle</span>(<span class="dt">void</span>)   { <span class="fu">printf</span>(<span class="st">"idle → running</span><span class="pp">\n</span><span class="st">"</span>); }
+<span class="dt">void</span> <span class="fu">state_run</span>(<span class="dt">void</span>)    { <span class="fu">printf</span>(<span class="st">"running → done</span><span class="pp">\n</span><span class="st">"</span>); }
+<span class="dt">void</span> <span class="fu">state_done</span>(<span class="dt">void</span>)    { <span class="fu">printf</span>(<span class="st">"done</span><span class="pp">\n</span><span class="st">"</span>); }
+
+StateFn states[] = {state_idle, state_run, state_done};
+<span class="kw">for</span> (<span class="dt">int</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> <span class="nu">3</span>; i<span class="op">++</span>) { states[i](); }</code></pre>
+
+<div class="card warn">
+<h4>练习 12-1：通用排序库</h4>
+<p>基于 <code>qsort</code> 的思路，自己实现 <code>my_qsort</code>，支持对任意类型数组排序。<br>
+用它对 <code>int</code> 数组升序、<code>int</code> 数组降序、<code>struct Person</code> 按年龄排序、<code>char*</code> 字符串数组按字典序排序。<br>
+这能让你彻底理解 <code>void*</code> 和回调函数。</p>
+</div>
+
+<hr>
+
+<h2 id="ch13">第 13 章 · 位运算与底层操作</h2>
+
+<pre><code><span class="co">// 实用的位运算技巧</span>
+
+<span class="co">// 1. 大小写转换</span>
+<span class="dt">char</span> to_upper(<span class="dt">char</span> c) { <span class="kw">return</span> c <span class="op">&amp;</span> <span class="op">~</span><span class="nu">0x20</span>; }   <span class="co">// 清除 bit 5</span>
+<span class="dt">char</span> to_lower(<span class="dt">char</span> c) { <span class="kw">return</span> c <span class="op">|</span>  <span class="nu">0x20</span>; }    <span class="co">// 设置 bit 5</span>
+<span class="dt">char</span> toggle_case(<span class="dt">char</span> c) { <span class="kw">return</span> c <span class="op">^</span>  <span class="nu">0x20</span>; }  <span class="co">// 翻转 bit 5</span>
+
+<span class="co">// 2. 交换两个数（不借助第三个变量）</span>
+<span class="dt">void</span> <span class="fu">xor_swap</span>(<span class="dt">int</span> <span class="op">*</span>a, <span class="dt">int</span> <span class="op">*</span>b) {
+    <span class="kw">if</span> (a <span class="op">!=</span> b) {  <span class="co">// 必须检查，否则同一地址时会清零</span>
+        <span class="op">*</span>a <span class="op">^=</span> <span class="op">*</span>b;
+        <span class="op">*</span>b <span class="op">^=</span> <span class="op">*</span>a;
+        <span class="op">*</span>a <span class="op">^=</span> <span class="op">*</span>b;
+    }
+}
+
+<span class="co">// 3. 字节序检测</span>
+<span class="dt">int</span> <span class="fu">is_little_endian</span>(<span class="dt">void</span>) {
+    <span class="dt">int</span> x = <span class="nu">1</span>;
+    <span class="kw">return</span> <span class="op">*</span>(<span class="dt">char</span><span class="op">*</span>)<span class="op">&amp;</span>x;  <span class="co">// 低位字节在低地址 → little-endian</span>
+}</code></pre>
+
+<hr>
+<!-- ═══════════════ END OF C LANGUAGE ═══════════════ -->
+
+<div style="background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent);margin-top:0;font-size:1.4em;">🎯 第一阶段里程碑项目</h3>
+<p style="font-size:1.1em;"><strong>项目：实现自己的 Shell</strong></p>
+<p>功能要求：执行外部命令、支持 <code>cd</code> 内建命令、支持管道 <code>|</code>、支持重定向 <code>&gt; &lt;</code>、支持后台执行 <code>&amp;</code>。</p>
+<p>涉及知识点：进程 <code>fork/exec</code>、文件描述符、<code>pipe/dup2</code>、字符串解析、内存管理。</p>
+<p><em>你不需要现在就完成它，但记住——学完 C 基础后，你的第一个大作业就是这个。</em></p>
+</div>
+<!-- ═══════════════ PART 2: C++ ═══════════════ -->
+
+<h2 id="ch14">第 14 章 · C++ 入门：与 C 的关键差异</h2>
+
+<h3>14.1 C++ 不是「带类的 C」</h3>
+<p>C++ 是一门独立的语言，有自己的哲学。以下是初学者最容易踩的差异：</p>
+<table>
+<tr><th>特性</th><th>C</th><th>C++</th></tr>
+<tr><td>编译</td><td><code>gcc file.c</code></td><td><code>g++ file.cpp</code></td></tr>
+<tr><td>bool 类型</td><td><code>_Bool</code> (C99), <code>stdbool.h</code></td><td>内置 <code>bool</code>，值为 <code>true/false</code></td></tr>
+<tr><td>字符串</td><td><code>char*</code> / <code>char[]</code></td><td>增加了 <code>std::string</code></td></tr>
+<tr><td>动态数组</td><td>手写 malloc/realloc</td><td><code>std::vector&lt;T&gt;</code></td></tr>
+<tr><td>I/O</td><td><code>printf/scanf</code></td><td><code>std::cout/std::cin</code>（类型安全）</td></tr>
+<tr><td>内存管理</td><td><code>malloc/free</code></td><td><code>new/delete</code>（调用构造/析构函数）</td></tr>
+<tr><td>函数重载</td><td>不支持</td><td>支持（同名不同参）</td></tr>
+<tr><td>默认参数</td><td>不支持</td><td>支持</td></tr>
+<tr><td>引用</td><td>无（只有指针）</td><td><code>int&amp; ref = x;</code></td></tr>
+<tr><td>NULL</td><td><code>NULL</code>（宏）</td><td><code>nullptr</code>（关键字，类型安全）</td></tr>
+<tr><td>命名空间</td><td>无</td><td><code>namespace</code></td></tr>
+</table>
+
+<h3>14.2 第一个 C++ 程序</h3>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;string&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;vector&gt;</span>
+
+<span class="dt">int</span> <span class="fu">main</span>() {
+    <span class="co">// 类型安全的 I/O</span>
+    <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> <span class="st">"Hello, C++!"</span> <span class="op">&lt;&lt;</span> <span class="kw">std</span><span class="op">::</span>endl;
+
+    <span class="co">// 自动管理内存的字符串</span>
+    <span class="kw">std</span><span class="op">::</span>string name = <span class="st">"Alice"</span>;
+    name <span class="op">+=</span> <span class="st">" Bob"</span>;  <span class="co">// 自然拼接，不需要 strcat</span>
+
+    <span class="co">// 动态增长的数组</span>
+    <span class="kw">std</span><span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> nums = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>};
+    nums.<span class="fu">push_back</span>(<span class="nu">4</span>);   <span class="co">// 自动扩容</span>
+
+    <span class="co">// 范围 for 循环 (C++11)</span>
+    <span class="kw">for</span> (<span class="dt">int</span> n : nums) {
+        <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">" "</span>;
+    }
+    <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre>
+
+<h3>14.3 引用 (Reference) —— 比指针更安全的别名</h3>
+<pre><code><span class="co">// 引用在定义时必须初始化，且之后不能改变指向</span>
+<span class="dt">int</span>  x   = <span class="nu">10</span>;
+<span class="dt">int</span><span class="op">&amp;</span> ref = x;     <span class="co">// ref 是 x 的别名</span>
+ref = <span class="nu">20</span>;            <span class="co">// 修改 ref 就是修改 x</span>
+
+<span class="co">// 引用作为函数参数（避免拷贝，且比指针更安全）</span>
+<span class="dt">void</span> <span class="fu">increment</span>(<span class="dt">int</span><span class="op">&amp;</span> value) { value<span class="op">++</span>; }
+
+<span class="co">// const 引用：避免拷贝，但不能修改原值</span>
+<span class="dt">void</span> <span class="fu">print</span>(<span class="dt">const</span> <span class="kw">std</span><span class="op">::</span>string<span class="op">&amp;</span> s) {
+    <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> s;  <span class="co">// 只读访问，零拷贝</span>
+}
+
+<span class="co">// 引用的本质：编译器帮你自动解引用的指针</span>
+<span class="co">// 但引用永远不为空（不能是 nullptr），比指针更安全</span></code></pre>
+
+<div class="card warn">
+<h4>指针 vs 引用 — 选择原则</h4>
+<ul>
+  <li><strong>必须重新指向其他对象</strong> → 用指针</li>
+  <li><strong>可能为空（可选参数）</strong> → 用指针</li>
+  <li><strong>必须在构造时绑定且永不变</strong> → 用引用</li>
+  <li><strong>函数参数（只读大对象）</strong> → 用 <code>const T&amp;</code></li>
+  <li><strong>函数参数（需修改原值）</strong> → 用 <code>T&amp;</code></li>
+</ul>
+</div>
+
+<h3>14.4 new/delete vs malloc/free</h3>
+<pre><code><span class="co">// C 风格（不推荐在 C++ 中使用）</span>
+<span class="dt">int</span><span class="op">*</span> p1 = (<span class="dt">int</span><span class="op">*</span>)<span class="fu">malloc</span>(<span class="kw">sizeof</span>(<span class="dt">int</span>));
+<span class="fu">free</span>(p1);
+
+<span class="co">// C++ 风格</span>
+<span class="dt">int</span><span class="op">*</span> p2 = <span class="kw">new</span> <span class="dt">int</span>(<span class="nu">42</span>);     <span class="co">// 分配并初始化为 42</span>
+<span class="kw">delete</span> p2;
+
+<span class="dt">int</span><span class="op">*</span> arr = <span class="kw">new</span> <span class="dt">int</span>[<span class="nu">100</span>];     <span class="co">// 分配数组</span>
+<span class="kw">delete</span>[] arr;                 <span class="co">// 注意：数组必须用 delete[]</span>
+
+<span class="co">// 关键区别：new 不仅分配内存，还会调用构造函数</span>
+<span class="co">// delete 不仅释放内存，还会调用析构函数</span>
+<span class="co">// 永远不要混用：malloc/delete 或 new/free 都是未定义行为</span></code></pre>
+
+<div class="card danger">
+<h4>练习 14-1：C to C++</h4>
+<p>把第 8 章的动态数组 C 实现改写为 C++ 版本。要求：</p>
+<ul>
+  <li>用 <code>new/delete[]</code> 替代 <code>malloc/free</code></li>
+  <li>用 <code>std::string</code> 替代 <code>char*</code></li>
+  <li>用引用替代指针传参（能用的地方）</li>
+  <li>用 <code>std::cout</code> 替代 <code>printf</code></li>
+</ul>
+</div>
+
+<hr>
+
+<h2 id="ch15">第 15 章 · 类与对象</h2>
+
+<h3>15.1 封装：数据 + 操作 = 类</h3>
+<pre><code><span class="kw">class</span> <span class="dt">BankAccount</span> {
+<span class="co">// 默认 private（与 struct 的区别：struct 默认 public）</span>
+<span class="kw">private</span>:
+    <span class="kw">std</span><span class="op">::</span>string owner_;
+    <span class="dt">double</span>      balance_;
+
+<span class="kw">public</span>:
+    <span class="co">// 构造函数</span>
+    <span class="fu">BankAccount</span>(<span class="dt">const</span> <span class="kw">std</span><span class="op">::</span>string<span class="op">&amp;</span> owner, <span class="dt">double</span> initial)
+        : <span class="fu">owner_</span>(owner), <span class="fu">balance_</span>(initial)    <span class="co">// 初始化列表（推荐）</span>
+    {}
+
+    <span class="co">// 成员函数（方法）</span>
+    <span class="dt">void</span> <span class="fu">deposit</span>(<span class="dt">double</span> amount) {
+        <span class="kw">if</span> (amount <span class="op">&gt;</span> <span class="nu">0</span>) balance_ <span class="op">+=</span> amount;
+    }
+
+    <span class="dt">bool</span> <span class="fu">withdraw</span>(<span class="dt">double</span> amount) {
+        <span class="kw">if</span> (amount <span class="op">&gt;</span> <span class="nu">0</span> <span class="op">&amp;&amp;</span> amount <span class="op">&lt;=</span> balance_) {
+            balance_ <span class="op">-=</span> amount;
+            <span class="kw">return</span> <span class="kw">true</span>;
+        }
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+
+    <span class="co">// const 成员函数：承诺不修改对象状态</span>
+    <span class="dt">double</span> <span class="fu">getBalance</span>() <span class="kw">const</span> { <span class="kw">return</span> balance_; }
+};
+
+<span class="dt">int</span> <span class="fu">main</span>() {
+    <span class="dt">BankAccount</span> acc(<span class="st">"Alice"</span>, <span class="nu">1000.0</span>);
+    acc.<span class="fu">deposit</span>(<span class="nu">500.0</span>);
+    acc.<span class="fu">withdraw</span>(<span class="nu">200.0</span>);
+    <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> acc.<span class="fu">getBalance</span>();  <span class="co">// 1300.0</span>
+}</code></pre>
+
+<h3>15.2 class vs struct</h3>
+<table>
+<tr><th></th><th><code>class</code></th><th><code>struct</code></th></tr>
+<tr><td>默认访问权限</td><td><code>private</code></td><td><code>public</code></td></tr>
+<tr><td>默认继承</td><td><code>private</code></td><td><code>public</code></td></tr>
+<tr><td>惯用法</td><td>有行为的对象</td><td>纯数据聚合 (POD)</td></tr>
+</table>
+
+<pre><code><span class="co">// 惯用法：简单的数据聚合用 struct</span>
+<span class="kw">struct</span> <span class="dt">Point3D</span> {
+    <span class="dt">double</span> x, y, z;
+};
+
+<span class="co">// 有不变式需要保护用 class</span>
+<span class="kw">class</span> <span class="dt">Temperature</span> {
+    <span class="dt">double</span> kelvin_;
+<span class="kw">public</span>:
+    <span class="dt">void</span> <span class="fu">setCelsius</span>(<span class="dt">double</span> c) { kelvin_ = c <span class="op">+</span> <span class="nu">273.15</span>; }
+    <span class="dt">double</span> <span class="fu">getCelsius</span>() <span class="kw">const</span> { <span class="kw">return</span> kelvin_ <span class="op">-</span> <span class="nu">273.15</span>; }
+};</code></pre>
+
+<h3>15.3 this 指针</h3>
+<pre><code><span class="kw">class</span> <span class="dt">Counter</span> {
+    <span class="dt">int</span> value_ = <span class="nu">0</span>;
+<span class="kw">public</span>:
+    <span class="dt">Counter</span><span class="op">&amp;</span> <span class="fu">increment</span>() {   <span class="co">// 返回 *this 实现链式调用</span>
+        value_<span class="op">++</span>;
+        <span class="kw">return</span> <span class="op">*</span><span class="kw">this</span>;
+    }
+    <span class="dt">int</span> <span class="fu">get</span>() <span class="kw">const</span> { <span class="kw">return</span> value_; }
+};
+
+<span class="dt">Counter</span> c;
+c.<span class="fu">increment</span>().<span class="fu">increment</span>().<span class="fu">increment</span>();  <span class="co">// 链式调用</span></code></pre>
+
+<div class="card warn">
+<h4>练习 15-1：实现一个 String 类</h4>
+<p>实现 <code>class MyString</code>，要求：</p>
+<ul>
+  <li>构造函数：默认构造、从 <code>const char*</code> 构造、拷贝构造</li>
+  <li><code>size()</code>、<code>c_str()</code>、<code>operator[]</code>、<code>operator+=</code>、<code>operator==</code></li>
+  <li>正确的内存管理（new/delete[]）</li>
+</ul>
+</div>
+
+<hr>
+
+<h2 id="ch16">第 16 章 · 构造/析构与 RAII</h2>
+
+<div class="card tip">
+<h4>RAII: Resource Acquisition Is Initialization</h4>
+<p>C++ 最重要的编程范式，没有之一。<strong>资源在构造函数中获取，在析构函数中释放。</strong><br>
+这意味着：只要对象存在，资源就有效。对象销毁时，资源自动释放。<br>
+这消除了 C 语言中「忘记释放」「提前 return 跳过清理」「异常导致泄漏」等所有问题。</p>
+</div>
+
+<h3>16.1 构造函数类型</h3>
+<pre><code><span class="kw">class</span> <span class="dt">Widget</span> {
+    <span class="kw">std</span><span class="op">::</span>string name_;
+    <span class="dt">int</span><span class="op">*</span>      data_;
+    <span class="dt">size_t</span>    size_;
+<span class="kw">public</span>:
+    <span class="co">// 1. 默认构造函数</span>
+    <span class="fu">Widget</span>() : <span class="fu">name_</span>(<span class="st">"default"</span>), <span class="fu">data_</span>(<span class="kw">nullptr</span>), <span class="fu">size_</span>(<span class="nu">0</span>) {}
+
+    <span class="co">// 2. 带参构造函数（用 explicit 防止隐式转换）</span>
+    <span class="kw">explicit</span> <span class="fu">Widget</span>(<span class="dt">size_t</span> n) : <span class="fu">name_</span>(<span class="st">"array"</span>), <span class="fu">size_</span>(n) {
+        data_ = <span class="kw">new</span> <span class="dt">int</span>[n]{};
+    }
+
+    <span class="co">// 3. 拷贝构造函数 —— 深拷贝</span>
+    <span class="fu">Widget</span>(<span class="dt">const</span> <span class="dt">Widget</span><span class="op">&amp;</span> other)
+        : <span class="fu">name_</span>(other.name_), <span class="fu">size_</span>(other.size_)
+    {
+        data_ = <span class="kw">new</span> <span class="dt">int</span>[size_];
+        <span class="kw">for</span> (<span class="dt">size_t</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> size_; i<span class="op">++</span>)
+            data_[i] = other.data_[i];
+    }
+
+    <span class="co">// 4. 析构函数</span>
+    <span class="op">~</span><span class="fu">Widget</span>() { <span class="kw">delete</span>[] data_; }
+};
+
+<span class="co">// explicit 的作用：防止意外的隐式转换</span>
+<span class="dt">void</span> <span class="fu">process</span>(<span class="dt">const</span> <span class="dt">Widget</span><span class="op">&amp;</span> w) { <span class="co">/* ... */</span> }
+
+<span class="co">// process(5);  // 如果没有 explicit，这会隐式构造 Widget(5)，很危险</span></code></pre>
+
+<h3>16.2 三/五法则 (Rule of Three/Five)</h3>
+<div class="card danger">
+<p><strong>如果你需要自定义以下任意一个，那么你几乎一定需要全部三个/五个：</strong></p>
+<ol>
+  <li>析构函数 <code>~T()</code></li>
+  <li>拷贝构造函数 <code>T(const T&amp;)</code></li>
+  <li>拷贝赋值运算符 <code>T&amp; operator=(const T&amp;)</code></li>
+  <li><em>(C++11) 移动构造函数 <code>T(T&amp;&amp;)</code></em></li>
+  <li><em>(C++11) 移动赋值运算符 <code>T&amp; operator=(T&amp;&amp;)</code></em></li>
+</ol>
+<p>这就是著名的「三/五法则」—— 因为当类管理着自己的资源时（如堆内存），编译器生成的默认拷贝是浅拷贝（只复制指针，不复制指针指向的数据），会导致 double-free。</p>
+</div>
+
+<pre><code><span class="co">// 拷贝赋值运算符的正确实现（注意自赋值检查）</span>
+<span class="dt">Widget</span><span class="op">&amp;</span> <span class="kw">operator</span>=(<span class="dt">const</span> <span class="dt">Widget</span><span class="op">&amp;</span> other) {
+    <span class="kw">if</span> (<span class="kw">this</span> <span class="op">==</span> <span class="op">&amp;</span>other) <span class="kw">return</span> <span class="op">*</span><span class="kw">this</span>;   <span class="co">// 防止自赋值</span>
+
+    <span class="kw">delete</span>[] data_;                          <span class="co">// 释放旧资源</span>
+
+    name_ = other.name_;
+    size_ = other.size_;
+    data_ = <span class="kw">new</span> <span class="dt">int</span>[size_];
+    <span class="kw">for</span> (<span class="dt">size_t</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> size_; i<span class="op">++</span>)
+        data_[i] = other.data_[i];
+
+    <span class="kw">return</span> <span class="op">*</span><span class="kw">this</span>;
+}</code></pre>
+
+<h3>16.3 RAII 实战：文件句柄包装器</h3>
+<pre><code><span class="kw">class</span> <span class="dt">FileHandle</span> {
+    <span class="dt">FILE</span><span class="op">*</span> fp_;
+<span class="kw">public</span>:
+    <span class="fu">FileHandle</span>(<span class="dt">const</span> <span class="dt">char</span><span class="op">*</span> path, <span class="dt">const</span> <span class="dt">char</span><span class="op">*</span> mode) {
+        fp_ = <span class="fu">fopen</span>(path, mode);
+        <span class="kw">if</span> (<span class="op">!</span>fp_) <span class="kw">throw</span> <span class="kw">std</span><span class="op">::</span><span class="fu">runtime_error</span>(<span class="st">"Failed to open file"</span>);
+    }
+
+    <span class="op">~</span><span class="fu">FileHandle</span>() { <span class="kw">if</span> (fp_) <span class="fu">fclose</span>(fp_); }
+
+    <span class="co">// 禁止拷贝（文件句柄不能拷贝）</span>
+    <span class="fu">FileHandle</span>(<span class="dt">const</span> <span class="dt">FileHandle</span><span class="op">&amp;</span>) = <span class="kw">delete</span>;
+    <span class="dt">FileHandle</span><span class="op">&amp;</span> <span class="kw">operator</span>=(<span class="dt">const</span> <span class="dt">FileHandle</span><span class="op">&amp;</span>) = <span class="kw">delete</span>;
+
+    <span class="dt">FILE</span><span class="op">*</span> <span class="fu">get</span>() { <span class="kw">return</span> fp_; }
+};
+
+<span class="co">// 使用：</span>
+<span class="dt">void</span> <span class="fu">readFile</span>(<span class="dt">const</span> <span class="dt">char</span><span class="op">*</span> path) {
+    <span class="dt">FileHandle</span> f(path, <span class="st">"r"</span>);   <span class="co">// 构造函数打开文件</span>
+    <span class="co">// ... 读取操作 ...</span>
+    <span class="co">// 即使这里抛出异常或提前 return，析构函数也会自动关闭文件</span>
+}  <span class="co">// f 销毁 → 析构函数自动 fclose</span></code></pre>
+
+<div class="card warn">
+<h4>练习 16-1：RAII 互斥锁</h4>
+<p>实现 <code>class MutexLock</code>，构造函数中加锁，析构函数中解锁。<br>
+用这个类保护一个共享计数器，让多个线程安全地递增它。<br>
+（这是 <code>std::lock_guard</code> 的手写版本，理解了它你就理解了 RAII 的精髓。）</p>
+</div>
+
+<hr>
+
+<h2 id="ch17">第 17 章 · 继承体系</h2>
+
+<h3>17.1 继承基础</h3>
+<pre><code><span class="co">// 基类</span>
+<span class="kw">class</span> <span class="dt">Animal</span> {
+<span class="kw">protected</span>:      <span class="co">// 派生类可访问，外部不可访问</span>
+    <span class="kw">std</span><span class="op">::</span>string name_;
+<span class="kw">public</span>:
+    <span class="fu">Animal</span>(<span class="dt">const</span> <span class="kw">std</span><span class="op">::</span>string<span class="op">&amp;</span> name) : <span class="fu">name_</span>(name) {}
+    <span class="dt">virtual</span> <span class="op">~</span><span class="fu">Animal</span>() = <span class="kw">default</span>;  <span class="co">// 虚析构函数（重要！见下章）</span>
+
+    <span class="dt">virtual</span> <span class="dt">void</span> <span class="fu">speak</span>() <span class="kw">const</span> {   <span class="co">// virtual 允许派生类重写</span>
+        <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> name_ <span class="op">&lt;&lt;</span> <span class="st">" makes a sound</span><span class="pp">\n</span><span class="st">"</span>;
+    }
+};
+
+<span class="co">// 派生类</span>
+<span class="kw">class</span> <span class="dt">Dog</span> : <span class="kw">public</span> <span class="dt">Animal</span> {   <span class="co">// public 继承：保持基类访问级别</span>
+<span class="kw">public</span>:
+    <span class="fu">Dog</span>(<span class="dt">const</span> <span class="kw">std</span><span class="op">::</span>string<span class="op">&amp;</span> name) : <span class="fu">Animal</span>(name) {}  <span class="co">// 调用基类构造函数</span>
+
+    <span class="dt">void</span> <span class="fu">speak</span>() <span class="kw">const</span> <span class="kw">override</span> {     <span class="co">// override 关键字：编译期验证</span>
+        <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> name_ <span class="op">&lt;&lt;</span> <span class="st">" says: Woof!</span><span class="pp">\n</span><span class="st">"</span>;
+    }
+
+    <span class="dt">void</span> <span class="fu">fetch</span>() { <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> name_ <span class="op">&lt;&lt;</span> <span class="st">" fetches the ball</span><span class="pp">\n</span><span class="st">"</span>; }
+};
+
+<span class="kw">class</span> <span class="dt">Cat</span> : <span class="kw">public</span> <span class="dt">Animal</span> {
+<span class="kw">public</span>:
+    <span class="fu">Cat</span>(<span class="dt">const</span> <span class="kw">std</span><span class="op">::</span>string<span class="op">&amp;</span> name) : <span class="fu">Animal</span>(name) {}
+    <span class="dt">void</span> <span class="fu">speak</span>() <span class="kw">const</span> <span class="kw">override</span> {
+        <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> name_ <span class="op">&lt;&lt;</span> <span class="st">" says: Meow!</span><span class="pp">\n</span><span class="st">"</span>;
+    }
+};</code></pre>
+
+<h3>17.2 继承类型</h3>
+<table>
+<tr><th>继承方式</th><th>基类 public 成员变成</th><th>基类 protected 变成</th></tr>
+<tr><td><code>public</code> 继承</td><td>public</td><td>protected</td></tr>
+<tr><td><code>protected</code> 继承</td><td>protected</td><td>protected</td></tr>
+<tr><td><code>private</code> 继承</td><td>private</td><td>private</td></tr>
+</table>
+<p><strong>99% 的情况用 public 继承</strong>，它表达的是「is-a」关系：Dog is an Animal。</p>
+
+<h3>17.3 多继承与菱形问题</h3>
+<pre><code><span class="co">// 菱形继承：</span>
+<span class="co">//     Base</span>
+<span class="co">//    /    \</span>
+<span class="co">//  D1    D2</span>
+<span class="co">//    \    /</span>
+<span class="co">//   Final</span>
+
+<span class="kw">class</span> <span class="dt">Base</span> {
+<span class="kw">public</span>:
+    <span class="dt">int</span> value = <span class="nu">0</span>;
+};
+
+<span class="kw">class</span> <span class="dt">D1</span> : <span class="kw">public</span> <span class="dt">Base</span> {};
+<span class="kw">class</span> <span class="dt">D2</span> : <span class="kw">public</span> <span class="dt">Base</span> {};
+
+<span class="co">// ❌ 普通多继承：Final 中有两份 Base！</span>
+<span class="kw">class</span> <span class="dt">FinalBad</span> : <span class="kw">public</span> <span class="dt">D1</span>, <span class="kw">public</span> <span class="dt">D2</span> {};
+<span class="co">// FinalBad fb; fb.value;  // 编译错误：ambiguous！</span>
+
+<span class="co">// ✅ 虚继承：只有一份 Base</span>
+<span class="kw">class</span> <span class="dt">D1v</span> : <span class="kw">virtual</span> <span class="kw">public</span> <span class="dt">Base</span> {};
+<span class="kw">class</span> <span class="dt">D2v</span> : <span class="kw">virtual</span> <span class="kw">public</span> <span class="dt">Base</span> {};
+<span class="kw">class</span> <span class="dt">FinalGood</span> : <span class="kw">public</span> <span class="dt">D1v</span>, <span class="kw">public</span> <span class="dt">D2v</span> {};</code></pre>
+
+<div class="card tip">
+<h4>组合优于继承</h4>
+<p>继承是 C++ 中最容易被滥用的特性。在能用组合（把一个对象作为成员变量）的地方就不要用继承。<br>
+继承表达的「is-a」关系应该非常强——如果犹豫，就用组合。组合表达的是「has-a」关系。</p>
+</div>
+
+<hr>
+
+<h2 id="ch18">第 18 章 · 多态与虚函数</h2>
+
+<h3>18.1 多态的两种形式</h3>
+<pre><code><span class="co">// 1. 编译期多态 —— 函数重载、模板</span>
+<span class="dt">int</span>  <span class="fu">add</span>(<span class="dt">int</span> a,  <span class="dt">int</span> b)  { <span class="kw">return</span> a <span class="op">+</span> b; }
+<span class="dt">double</span> <span class="fu">add</span>(<span class="dt">double</span> a, <span class="dt">double</span> b) { <span class="kw">return</span> a <span class="op">+</span> b; }
+
+<span class="co">// 2. 运行时多态 —— 虚函数 + 基类指针/引用</span>
+<span class="dt">void</span> <span class="fu">makeSound</span>(<span class="dt">const</span> <span class="dt">Animal</span><span class="op">&amp;</span> animal) {
+    animal.<span class="fu">speak</span>();  <span class="co">// 运行时决定调用 Dog::speak 还是 Cat::speak</span>
+}
+
+<span class="dt">Dog</span> dog(<span class="st">"Rex"</span>);
+<span class="dt">Cat</span> cat(<span class="st">"Whiskers"</span>);
+<span class="fu">makeSound</span>(dog);  <span class="co">// Rex says: Woof!</span>
+<span class="fu">makeSound</span>(cat);  <span class="co">// Whiskers says: Meow!</span></code></pre>
+
+<h3>18.2 虚函数表 (vtable) 原理</h3>
+<div class="card tip">
+<h4>面试必问题：虚函数是怎么实现的？</h4>
+<ol>
+  <li>编译器为每个有虚函数的类生成一张 <strong>虚函数表 (vtable)</strong>，表中存储虚函数地址。</li>
+  <li>每个对象实例的开头有一个隐藏的 <strong>虚表指针 (vptr)</strong>，指向所属类的 vtable。</li>
+  <li>调用虚函数时：<code>obj-&gt;speak()</code> → 通过 vptr 找到 vtable → 从 vtable 中找到实际函数地址 → 调用。</li>
+  <li>代价：每个对象多 8 字节（vptr），每次虚函数调用多一次间接寻址。</li>
+</ol>
+</div>
+
+<h3>18.3 纯虚函数与抽象类</h3>
+<pre><code><span class="co">// 抽象基类（接口）</span>
+<span class="kw">class</span> <span class="dt">Shape</span> {
+<span class="kw">public</span>:
+    <span class="dt">virtual</span> <span class="dt">double</span> <span class="fu">area</span>() <span class="kw">const</span> = <span class="nu">0</span>;      <span class="co">// 纯虚函数</span>
+    <span class="dt">virtual</span> <span class="dt">double</span> <span class="fu">perimeter</span>() <span class="kw">const</span> = <span class="nu">0</span>;
+    <span class="dt">virtual</span> <span class="op">~</span><span class="fu">Shape</span>() = <span class="kw">default</span>;
+};
+
+<span class="kw">class</span> <span class="dt">Circle</span> : <span class="kw">public</span> <span class="dt">Shape</span> {
+    <span class="dt">double</span> r_;
+<span class="kw">public</span>:
+    <span class="fu">Circle</span>(<span class="dt">double</span> r) : <span class="fu">r_</span>(r) {}
+    <span class="dt">double</span> <span class="fu">area</span>() <span class="kw">const</span> <span class="kw">override</span> { <span class="kw">return</span> <span class="nu">3.14159</span> <span class="op">*</span> r_ <span class="op">*</span> r_; }
+    <span class="dt">double</span> <span class="fu">perimeter</span>() <span class="kw">const</span> <span class="kw">override</span> { <span class="kw">return</span> <span class="nu">2</span> <span class="op">*</span> <span class="nu">3.14159</span> <span class="op">*</span> r_; }
+};
+
+<span class="co">// Shape s;  // 编译错误！不能实例化抽象类</span>
+<span class="kw">std</span><span class="op">::</span>vector<span class="op">&lt;</span><span class="kw">std</span><span class="op">::</span>unique_ptr<span class="op">&lt;</span><span class="dt">Shape</span><span class="op">&gt;&gt;</span> shapes;
+shapes.<span class="fu">push_back</span>(<span class="kw">std</span><span class="op">::</span><span class="fu">make_unique</span><span class="op">&lt;</span><span class="dt">Circle</span><span class="op">&gt;</span>(<span class="nu">5.0</span>));</code></pre>
+
+<h3>18.4 永远让基类析构函数是 virtual 的</h3>
+<pre><code><span class="kw">class</span> <span class="dt">Base</span> {
+<span class="kw">public</span>:
+    <span class="op">~</span><span class="fu">Base</span>() { <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> <span class="st">"~Base</span><span class="pp">\n</span><span class="st">"</span>; }
+};
+
+<span class="kw">class</span> <span class="dt">Derived</span> : <span class="kw">public</span> <span class="dt">Base</span> {
+    <span class="dt">int</span><span class="op">*</span> data = <span class="kw">new</span> <span class="dt">int</span>[<span class="nu">100</span>];
+<span class="kw">public</span>:
+    <span class="op">~</span><span class="fu">Derived</span>() { <span class="kw">delete</span>[] data; <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> <span class="st">"~Derived</span><span class="pp">\n</span><span class="st">"</span>; }
+};
+
+<span class="dt">Base</span><span class="op">*</span> p = <span class="kw">new</span> <span class="dt">Derived</span>();
+<span class="kw">delete</span> p;  <span class="co">// 只调用了 ~Base！~Derived 没有被调用 → 内存泄漏！</span>
+<span class="co">// 修复：把 ~Base() 改为 virtual ~Base() = default;</span></code></pre>
+
+<div class="card warn">
+<h4>练习 18-1：表达式求值器</h4>
+<p>设计一个表达式树求值器：</p>
+<ul>
+  <li>抽象基类 <code>ExprNode</code>，纯虚函数 <code>double evaluate()</code></li>
+  <li>派生类：<code>NumberNode</code>、<code>AddNode</code>、<code>SubNode</code>、<code>MulNode</code>、<code>DivNode</code></li>
+  <li><code>AddNode</code> 等内部有两个 <code>ExprNode*</code> 子节点</li>
+  <li>通过多态实现 <code>(1+2)*3</code> 的解析和求值</li>
+</ul>
+</div>
+
+<hr>
+
+<h2 id="ch19">第 19 章 · 运算符重载</h2>
+
+<pre><code><span class="kw">class</span> <span class="dt">Complex</span> {
+    <span class="dt">double</span> real_, imag_;
+<span class="kw">public</span>:
+    <span class="fu">Complex</span>(<span class="dt">double</span> r = <span class="nu">0</span>, <span class="dt">double</span> i = <span class="nu">0</span>) : <span class="fu">real_</span>(r), <span class="fu">imag_</span>(i) {}
+
+    <span class="co">// 成员函数形式的运算符重载</span>
+    <span class="dt">Complex</span> <span class="kw">operator</span>+(<span class="dt">const</span> <span class="dt">Complex</span><span class="op">&amp;</span> other) <span class="kw">const</span> {
+        <span class="kw">return</span> <span class="dt">Complex</span>(real_ <span class="op">+</span> other.real_, imag_ <span class="op">+</span> other.imag_);
+    }
+
+    <span class="dt">Complex</span><span class="op">&amp;</span> <span class="kw">operator</span>+=(<span class="dt">const</span> <span class="dt">Complex</span><span class="op">&amp;</span> other) {
+        real_ <span class="op">+=</span> other.real_;
+        imag_ <span class="op">+=</span> other.imag_;
+        <span class="kw">return</span> <span class="op">*</span><span class="kw">this</span>;
+    }
+
+    <span class="co">// 前置 ++（返回引用，因为修改了自身）</span>
+    <span class="dt">Complex</span><span class="op">&amp;</span> <span class="kw">operator</span><span class="op">++</span>() { real_<span class="op">++</span>; <span class="kw">return</span> <span class="op">*</span><span class="kw">this</span>; }
+
+    <span class="co">// 后置 ++（int 参数是哑元，用来区分前后置）</span>
+    <span class="dt">Complex</span> <span class="kw">operator</span><span class="op">++</span>(<span class="dt">int</span>) {
+        <span class="dt">Complex</span> old = <span class="op">*</span><span class="kw">this</span>;
+        real_<span class="op">++</span>;
+        <span class="kw">return</span> old;
+    }
+
+    <span class="co">// 友元函数形式的运算符重载（需要访问私有成员）</span>
+    <span class="kw">friend</span> <span class="kw">std</span><span class="op">::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;</span>(<span class="kw">std</span><span class="op">::</span>ostream<span class="op">&amp;</span> os, <span class="dt">const</span> <span class="dt">Complex</span><span class="op">&amp;</span> c) {
+        <span class="kw">return</span> os <span class="op">&lt;&lt;</span> c.real_ <span class="op">&lt;&lt;</span> <span class="st">"+"</span> <span class="op">&lt;&lt;</span> c.imag_ <span class="op">&lt;&lt;</span> <span class="st">"i"</span>;
+    }
+};
+
+<span class="co">// 也可以作为非成员函数实现 operator+</span>
+<span class="co">// Complex operator+(const Complex&amp; a, const Complex&amp; b) { ... }</span></code></pre>
+
+<div class="card warn">
+<h4>运算符重载原则</h4>
+<ul>
+  <li><strong>不要改变运算符的固有语义</strong>：<code>operator+</code> 不该去修改操作数</li>
+  <li><strong>不要重载没有直观意义的运算符</strong>：<code>operator/</code> 用在 String 上就很奇怪</li>
+  <li><strong>不要重载 <code>&amp;&amp;</code> 和 <code>||</code></strong>：会失去短路求值特性</li>
+  <li><strong>重载 <code>&lt;</code> 时顺便重载 <code>== != &lt;= &gt; &gt;=</code></strong>，保持一致性</li>
+</ul>
+</div>
+
+<hr>
+
+<h2 id="ch20">第 20 章 · 模板与泛型编程</h2>
+
+<h3>20.1 函数模板</h3>
+<pre><code><span class="co">// 一次编写，多种类型使用</span>
+<span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span>
+T <span class="fu">max</span>(T a, T b) {
+    <span class="kw">return</span> (a <span class="op">&gt;</span> b) <span class="op">?</span> a : b;
+}
+
+<span class="co">// 使用：编译器自动推导 T</span>
+<span class="dt">int</span>    i = <span class="fu">max</span>(<span class="nu">3</span>, <span class="nu">7</span>);             <span class="co">// T = int</span>
+<span class="dt">double</span> d = <span class="fu">max</span>(<span class="nu">3.14</span>, <span class="nu">2.71</span>);      <span class="co">// T = double</span>
+<span class="kw">std</span><span class="op">::</span>string s = <span class="fu">max</span>(<span class="kw">std</span><span class="op">::</span><span class="fu">string</span>(<span class="st">"abc"</span>), <span class="kw">std</span><span class="op">::</span><span class="fu">string</span>(<span class="st">"xyz"</span>));
+
+<span class="co">// 模板特化：对特定类型提供特殊实现</span>
+<span class="kw">template</span> <span class="op">&lt;&gt;</span>
+<span class="dt">const</span> <span class="dt">char</span><span class="op">*</span> <span class="fu">max</span>(<span class="dt">const</span> <span class="dt">char</span><span class="op">*</span> a, <span class="dt">const</span> <span class="dt">char</span><span class="op">*</span> b) {
+    <span class="kw">return</span> <span class="fu">strcmp</span>(a, b) <span class="op">&gt;</span> <span class="nu">0</span> <span class="op">?</span> a : b;  <span class="co">// 比较内容而非地址</span>
+}</code></pre>
+
+<h3>20.2 类模板</h3>
+<pre><code><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span>
+<span class="kw">class</span> <span class="dt">Stack</span> {
+    T<span class="op">*</span>      data_;
+    <span class="dt">size_t</span> capacity_;
+    <span class="dt">size_t</span> size_;
+<span class="kw">public</span>:
+    <span class="fu">Stack</span>(<span class="dt">size_t</span> cap = <span class="nu">16</span>) : <span class="fu">capacity_</span>(cap), <span class="fu">size_</span>(<span class="nu">0</span>) {
+        data_ = <span class="kw">new</span> T[cap];
+    }
+
+    <span class="op">~</span><span class="fu">Stack</span>() { <span class="kw">delete</span>[] data_; }
+
+    <span class="dt">void</span> <span class="fu">push</span>(<span class="dt">const</span> T<span class="op">&amp;</span> value) {
+        <span class="kw">if</span> (size_ <span class="op">&gt;=</span> capacity_) <span class="fu">resize</span>(capacity_ <span class="op">*</span> <span class="nu">2</span>);
+        data_[size_<span class="op">++</span>] = value;
+    }
+
+    T <span class="fu">pop</span>() {
+        <span class="kw">if</span> (size_ <span class="op">==</span> <span class="nu">0</span>) <span class="kw">throw</span> <span class="kw">std</span><span class="op">::</span><span class="fu">out_of_range</span>(<span class="st">"Stack empty"</span>);
+        <span class="kw">return</span> data_[<span class="op">--</span>size_];
+    }
+
+    <span class="dt">bool</span> <span class="fu">empty</span>() <span class="kw">const</span> { <span class="kw">return</span> size_ <span class="op">==</span> <span class="nu">0</span>; }
+    <span class="dt">size_t</span> <span class="fu">size</span>() <span class="kw">const</span> { <span class="kw">return</span> size_; }
+
+<span class="kw">private</span>:
+    <span class="dt">void</span> <span class="fu">resize</span>(<span class="dt">size_t</span> new_cap) {
+        T<span class="op">*</span> tmp = <span class="kw">new</span> T[new_cap];
+        <span class="kw">for</span> (<span class="dt">size_t</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> size_; i<span class="op">++</span>) tmp[i] = data_[i];
+        <span class="kw">delete</span>[] data_;
+        data_ = tmp;
+        capacity_ = new_cap;
+    }
+};
+
+<span class="co">// 使用：</span>
+<span class="dt">Stack</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span>    intStack;
+<span class="dt">Stack</span><span class="op">&lt;</span><span class="kw">std</span><span class="op">::</span>string<span class="op">&gt;</span> strStack;
+intStack.<span class="fu">push</span>(<span class="nu">42</span>);</code></pre>
+
+<h3>20.3 非类型模板参数</h3>
+<pre><code><span class="co">// 编译期固定大小的数组（不需要动态分配）</span>
+<span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T, <span class="dt">size_t</span> N<span class="op">&gt;</span>
+<span class="kw">class</span> <span class="dt">Array</span> {
+    T data_[N];
+<span class="kw">public</span>:
+    <span class="dt">size_t</span> <span class="fu">size</span>() <span class="kw">const</span> { <span class="kw">return</span> N; }
+    T<span class="op">&amp;</span> <span class="kw">operator</span>[](<span class="dt">size_t</span> i) { <span class="kw">return</span> data_[i]; }
+};
+
+<span class="dt">Array</span><span class="op">&lt;</span><span class="dt">int</span>, <span class="nu">10</span><span class="op">&gt;</span> arr;  <span class="co">// 编译期即确定类型和大小</span></code></pre>
+
+<h3>20.4 变长模板参数 (C++11)</h3>
+<pre><code><span class="co">// 递归展开参数包</span>
+<span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span>
+<span class="dt">void</span> <span class="fu">print</span>(T value) {
+    <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> value <span class="op">&lt;&lt;</span> <span class="kw">std</span><span class="op">::</span>endl;
+}
+
+<span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T, <span class="kw">typename</span><span class="op">...</span> Args<span class="op">&gt;</span>
+<span class="dt">void</span> <span class="fu">print</span>(T first, Args<span class="op">...</span> rest) {
+    <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> first <span class="op">&lt;&lt;</span> <span class="st">", "</span>;
+    <span class="fu">print</span>(rest<span class="op">...</span>);
+}
+
+<span class="co">// print(1, 2.5, "hello", 'c'); // 1, 2.5, hello, c</span></code></pre>
+
+<hr>
+
+<h2 id="ch21">第 21 章 · STL 容器详解</h2>
+
+<p>STL 是 C++ 标准库的核心，掌握它是 C++ 程序员的必修课。所有容器都在 <code>std</code> 命名空间中。</p>
+
+<h3>21.1 序列容器对比</h3>
+<table>
+<tr><th>容器</th><th>底层结构</th><th>随机访问</th><th>头插入</th><th>尾插入</th><th>中间插入</th><th>查找</th></tr>
+<tr><td><code>vector&lt;T&gt;</code></td><td>动态数组</td><td>O(1)</td><td>O(n)</td><td>O(1)*</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td><code>deque&lt;T&gt;</code></td><td>分段数组</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>O(n)</td></tr>
+<tr><td><code>list&lt;T&gt;</code></td><td>双向链表</td><td>—</td><td>O(1)</td><td>O(1)</td><td>O(1)**</td><td>O(n)</td></tr>
+<tr><td><code>forward_list&lt;T&gt;</code></td><td>单向链表</td><td>—</td><td>O(1)</td><td>—***</td><td>O(1)**</td><td>O(n)</td></tr>
+</table>
+<p>* 均摊 O(1)，涉及扩容时为 O(n) &nbsp;|&nbsp; ** 已有迭代器时 &nbsp;|&nbsp; *** 只能前插</p>
+
+<h3>21.2 vector 详解</h3>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span>
+
+<span class="kw">std</span><span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> v;
+
+<span class="co">// 添加/删除</span>
+v.<span class="fu">push_back</span>(<span class="nu">1</span>);            <span class="co">// 末尾追加</span>
+v.<span class="fu">emplace_back</span>(<span class="nu">2</span>);        <span class="co">// 原地构造（比 push_back 少一次拷贝）</span>
+v.<span class="fu">pop_back</span>();               <span class="co">// 删除末尾</span>
+v.<span class="fu">insert</span>(v.<span class="fu">begin</span>() <span class="op">+</span> <span class="nu">1</span>, <span class="nu">99</span>);  <span class="co">// 在位置 1 插入</span>
+v.<span class="fu">erase</span>(v.<span class="fu">begin</span>());          <span class="co">// 删除首元素</span>
+
+<span class="co">// 访问</span>
+<span class="dt">int</span> a = v[<span class="nu">0</span>];               <span class="co">// 不检查边界（快）</span>
+<span class="dt">int</span> b = v.<span class="fu">at</span>(<span class="nu">0</span>);            <span class="co">// 检查边界（安全，越界抛异常）</span>
+<span class="dt">int</span> c = v.<span class="fu">front</span>();           <span class="co">// 首元素</span>
+<span class="dt">int</span> d = v.<span class="fu">back</span>();            <span class="co">// 尾元素</span>
+<span class="dt">int</span><span class="op">*</span> raw = v.<span class="fu">data</span>();        <span class="co">// 获取底层数组指针（兼容 C API）</span>
+
+<span class="co">// 容量管理</span>
+<span class="dt">size_t</span> s = v.<span class="fu">size</span>();        <span class="co">// 当前元素个数</span>
+<span class="dt">size_t</span> cap = v.<span class="fu">capacity</span>(); <span class="co">// 已分配空间大小</span>
+v.<span class="fu">reserve</span>(<span class="nu">100</span>);            <span class="co">// 预分配空间（避免多次扩容）</span>
+v.<span class="fu">shrink_to_fit</span>();          <span class="co">// 释放多余容量</span></code></pre>
+
+<div class="card tip">
+<h4>vector 扩容策略</h4>
+<p>当 <code>size() == capacity()</code> 时，<code>push_back</code> 会触发扩容。<br>
+大多数实现扩容到原来的 <strong>1.5 倍</strong>（MSVC）或 <strong>2 倍</strong>（GCC/Clang）。<br>
+扩容意味着：分配新内存 → 拷贝/移动旧元素 → 释放旧内存。<br>
+<strong>导致所有迭代器、指针、引用失效！</strong></p>
+</div>
+
+<h3>21.3 关联容器</h3>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;map&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;unordered_map&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;set&gt;</span>
+
+<span class="co">// map：红黑树，O(log n)，有序</span>
+<span class="kw">std</span><span class="op">::</span>map<span class="op">&lt;</span><span class="kw">std</span><span class="op">::</span>string, <span class="dt">int</span><span class="op">&gt;</span> scores;
+scores[<span class="st">"Alice"</span>] = <span class="nu">95</span>;    <span class="co">// 不存在则插入，存在则修改</span>
+scores.<span class="fu">insert</span>({<span class="st">"Bob"</span>, <span class="nu">87</span>}); <span class="co">// 插入，如果 key 已存在则不做任何事</span>
+
+<span class="co">// unordered_map：哈希表，O(1) 平均，无序</span>
+<span class="kw">std</span><span class="op">::</span>unordered_map<span class="op">&lt;</span><span class="kw">std</span><span class="op">::</span>string, <span class="dt">int</span><span class="op">&gt;</span> cache;
+cache[<span class="st">"key"</span>] = value;
+
+<span class="co">// 遍历 map</span>
+<span class="kw">for</span> (<span class="dt">const</span> <span class="kw">auto</span><span class="op">&amp;</span> [key, value] : scores) {  <span class="co">// C++17 结构化绑定</span>
+    <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> key <span class="op">&lt;&lt;</span> <span class="st">": "</span> <span class="op">&lt;&lt;</span> value <span class="op">&lt;&lt;</span> <span class="st">"</span><span class="pp">\n</span><span class="st">"</span>;
+}
+
+<span class="co">// set：不重复元素的有序集合</span>
+<span class="kw">std</span><span class="op">::</span>set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> unique_nums = {<span class="nu">3</span>, <span class="nu">1</span>, <span class="nu">4</span>, <span class="nu">1</span>, <span class="nu">5</span>};  <span class="co">// {1, 3, 4, 5}</span>
+
+<span class="co">// 查找</span>
+<span class="kw">auto</span> it = scores.<span class="fu">find</span>(<span class="st">"Alice"</span>);
+<span class="kw">if</span> (it <span class="op">!=</span> scores.<span class="fu">end</span>()) {
+    <span class="co">// 找到了</span>
+    <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> it<span class="op">-&gt;</span>second;  <span class="co">// 95</span>
+}</code></pre>
+
+<div class="card warn">
+<h4>容器选择决策树</h4>
+<ul>
+  <li>需要随机访问 → <code>vector</code>（90% 的情况）</li>
+  <li>需要头尾两端快速插入 → <code>deque</code></li>
+  <li>需要频繁中间插入/删除，不需要随机访问 → <code>list</code></li>
+  <li>需要 key-value 快速查找，<strong>有序</strong> → <code>map</code></li>
+  <li>需要 key-value 快速查找，<strong>无序</strong> → <code>unordered_map</code></li>
+  <li>需要不重复元素的集合 → <code>set</code></li>
+  <li>优先用 <code>vector</code>，当性能瓶颈出现时再换</li>
+</ul>
+</div>
+
+<hr>
+
+<h2 id="ch22">第 22 章 · STL 算法与迭代器</h2>
+
+<h3>22.1 迭代器类别</h3>
+<pre><code><span class="co">// 迭代器是容器和算法之间的桥梁</span>
+<span class="kw">std</span><span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> v = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>};
+
+<span class="co">// 基本迭代器操作</span>
+<span class="kw">auto</span> begin = v.<span class="fu">begin</span>();   <span class="co">// 指向首元素</span>
+<span class="kw">auto</span> end   = v.<span class="fu">end</span>();     <span class="co">// 指向末尾之后（半开区间 [begin, end)）</span>
+<span class="kw">auto</span> it = begin;
+it<span class="op">++</span>;                         <span class="co">// 前进一个元素</span>
+<span class="dt">int</span> x = <span class="op">*</span>it;                 <span class="co">// 解引用</span>
+
+<span class="co">// C++11: cbegin/cend 强制返回 const 迭代器</span>
+<span class="kw">for</span> (<span class="kw">auto</span> it = v.<span class="fu">cbegin</span>(); it <span class="op">!=</span> v.<span class="fu">cend</span>(); <span class="op">++</span>it) { <span class="co">/* 只读遍历 */</span> }</code></pre>
+
+<h3>22.2 常用算法</h3>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;algorithm&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;numeric&gt;</span>
+
+<span class="kw">std</span><span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> v = {<span class="nu">5</span>, <span class="nu">2</span>, <span class="nu">8</span>, <span class="nu">1</span>, <span class="nu">9</span>, <span class="nu">3</span>};
+
+<span class="co">// ── 排序与查找 ──</span>
+<span class="kw">std</span><span class="op">::</span><span class="fu">sort</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>());               <span class="co">// 升序：{1,2,3,5,8,9}</span>
+<span class="kw">std</span><span class="op">::</span><span class="fu">sort</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(), <span class="kw">std</span><span class="op">::</span><span class="fu">greater</span><span class="op">&lt;&gt;</span>()); <span class="co">// 降序</span>
+
+<span class="dt">bool</span> found = <span class="kw">std</span><span class="op">::</span><span class="fu">binary_search</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(), <span class="nu">3</span>);
+<span class="kw">auto</span> it = <span class="kw">std</span><span class="op">::</span><span class="fu">lower_bound</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(), <span class="nu">3</span>);  <span class="co">// 第一个 >= 3 的位置</span>
+
+<span class="co">// ── 变换 ──</span>
+<span class="kw">std</span><span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> doubled(v.<span class="fu">size</span>());
+<span class="kw">std</span><span class="op">::</span><span class="fu">transform</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(), doubled.<span class="fu">begin</span>(),
+    [](<span class="dt">int</span> x) { <span class="kw">return</span> x <span class="op">*</span> <span class="nu">2</span>; });
+
+<span class="co">// ── 过滤 ──</span>
+<span class="kw">auto</span> new_end = <span class="kw">std</span><span class="op">::</span><span class="fu">remove_if</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(),
+    [](<span class="dt">int</span> x) { <span class="kw">return</span> x <span class="op">%</span> <span class="nu">2</span> <span class="op">==</span> <span class="nu">0</span>; });
+v.<span class="fu">erase</span>(new_end, v.<span class="fu">end</span>());  <span class="co">// 真正删除（erase-remove idiom）</span>
+
+<span class="co">// ── 查找 ──</span>
+<span class="kw">auto</span> it2 = <span class="kw">std</span><span class="op">::</span><span class="fu">find</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(), <span class="nu">5</span>);
+<span class="kw">auto</span> it3 = <span class="kw">std</span><span class="op">::</span><span class="fu">find_if</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(),
+    [](<span class="dt">int</span> x) { <span class="kw">return</span> x <span class="op">&gt;</span> <span class="nu">5</span>; });
+
+<span class="co">// ── 统计 ──</span>
+<span class="dt">int</span> cnt = <span class="kw">std</span><span class="op">::</span><span class="fu">count_if</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(),
+    [](<span class="dt">int</span> x) { <span class="kw">return</span> x <span class="op">&gt;</span> <span class="nu">3</span>; });
+<span class="dt">int</span> sum = <span class="kw">std</span><span class="op">::</span><span class="fu">accumulate</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(), <span class="nu">0</span>);
+<span class="kw">auto</span> [mn, mx] = <span class="kw">std</span><span class="op">::</span><span class="fu">minmax_element</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>());  <span class="co">// C++17</span></code></pre>
+
+<div class="card tip">
+<h4>核心思维：<code>&lt;algorithm&gt;</code> 替代手写循环</h4>
+<p>把手写 <code>for</code> 循环替换为标准算法，代码意图更清晰、更少 bug、编译器更容易优化。<br>
+当你准备写一个 for 循环时，先问自己：<em>这能不能用 <code>&lt;algorithm&gt;</code> 里的东西替代？</em></p>
+</div>
+
+<!-- ═══════════ Part 2 continued: Smart Pointers, Move Semantics, Lambda, Exceptions ═══════════ -->
+
+<h2 id="ch23">第 23 章 · 智能指针与所有权</h2>
+
+<div class="card tip">
+<h4>现代 C++ 核心原则：永远不要手动 new/delete</h4>
+<p>如果你还在代码里写 <code>new</code> 和 <code>delete</code>，你做得不对。<br>
+C++11 引入的智能指针让手动内存管理成为过去式。</p>
+</div>
+
+<h3>23.1 unique_ptr —— 独占所有权</h3>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;memory&gt;</span>
+
+<span class="co">// 创建 unique_ptr（推荐用 make_unique，C++14）</span>
+<span class="kw">auto</span> p1 = <span class="kw">std</span><span class="op">::</span><span class="fu">make_unique</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span>(<span class="nu">42</span>);
+<span class="kw">auto</span> p2 = <span class="kw">std</span><span class="op">::</span><span class="fu">make_unique</span><span class="op">&lt;</span><span class="kw">std</span><span class="op">::</span>string<span class="op">&gt;</span>(<span class="st">"hello"</span>);
+
+<span class="co">// 不能拷贝，只能移动</span>
+<span class="co">// auto p3 = p1;           // 编译错误！</span>
+<span class="kw">auto</span> p3 = <span class="kw">std</span><span class="op">::</span><span class="fu">move</span>(p1);      <span class="co">// p1 变为 nullptr，p3 拥有对象</span>
+
+<span class="co">// 获取原始指针（不转移所有权）</span>
+<span class="dt">int</span><span class="op">*</span> raw = p3.<span class="fu">get</span>();
+
+<span class="co">// 释放所有权</span>
+p3.<span class="fu">reset</span>();         <span class="co">// 立即释放，p3 变为 nullptr</span>
+p3.<span class="fu">reset</span>(<span class="kw">new</span> <span class="dt">int</span>(<span class="nu">100</span>));  <span class="co">// 释放旧对象，接管新对象</span>
+
+<span class="co">// 离开作用域时自动 delete，即使有异常也能保证</span></code></pre>
+
+<h3>23.2 shared_ptr —— 共享所有权</h3>
+<pre><code><span class="co">// 创建 shared_ptr</span>
+<span class="kw">auto</span> sp1 = <span class="kw">std</span><span class="op">::</span><span class="fu">make_shared</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span>(<span class="nu">42</span>);
+
+<span class="co">// 可以拷贝（引用计数 +1）</span>
+<span class="kw">auto</span> sp2 = sp1;            <span class="co">// 引用计数 = 2</span>
+<span class="kw">auto</span> sp3 = sp1;            <span class="co">// 引用计数 = 3</span>
+
+<span class="fu">printf</span>(<span class="st">"use_count: %ld</span><span class="pp">\n</span><span class="st">"</span>, sp1.<span class="fu">use_count</span>());  <span class="co">// 3</span>
+
+sp2.<span class="fu">reset</span>();             <span class="co">// 引用计数 = 2</span>
+sp3.<span class="fu">reset</span>();             <span class="co">// 引用计数 = 1</span>
+<span class="co">// sp1 离开作用域时引用计数变为 0，自动 delete</span></code></pre>
+
+<div class="card warn">
+<h4>shared_ptr 的性能代价</h4>
+<ul>
+  <li>引用计数是<strong>原子操作</strong>（线程安全），比普通指针慢</li>
+  <li><code>make_shared</code> 一次分配内存（对象+控制块一起分配），比 <code>new</code>+<code>shared_ptr</code> 高效</li>
+  <li>循环引用会导致内存泄漏 → 用 <code>weak_ptr</code> 打破循环</li>
+</ul>
+</div>
+
+<h3>23.3 weak_ptr —— 打破循环引用</h3>
+<pre><code><span class="kw">struct</span> <span class="dt">Node</span> {
+    <span class="kw">std</span><span class="op">::</span>shared_ptr<span class="op">&lt;</span><span class="dt">Node</span><span class="op">&gt;</span> next;    <span class="co">// 强引用</span>
+    <span class="kw">std</span><span class="op">::</span>weak_ptr<span class="op">&lt;</span><span class="dt">Node</span><span class="op">&gt;</span> prev;    <span class="co">// 弱引用 —— 不增加引用计数</span>
+    <span class="op">~</span><span class="fu">Node</span>() { <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> <span class="st">"destroyed</span><span class="pp">\n</span><span class="st">"</span>; }
+};
+
+<span class="kw">auto</span> n1 = <span class="kw">std</span><span class="op">::</span><span class="fu">make_shared</span><span class="op">&lt;</span><span class="dt">Node</span><span class="op">&gt;</span>();
+<span class="kw">auto</span> n2 = <span class="kw">std</span><span class="op">::</span><span class="fu">make_shared</span><span class="op">&lt;</span><span class="dt">Node</span><span class="op">&gt;</span>();
+n1<span class="op">-&gt;</span>next = n2;
+n2<span class="op">-&gt;</span>prev = n1;  <span class="co">// 如果 prev 是 shared_ptr，两者永远无法释放！</span>
+<span class="co">// 使用 weak_ptr：当 n1, n2 离开作用域，引用计数归零，正确释放</span>
+
+<span class="co">// 使用 weak_ptr 前必须 lock() 检查对象是否还存在</span>
+<span class="kw">if</span> (<span class="kw">auto</span> sp = wptr.<span class="fu">lock</span>()) {
+    <span class="co">// sp 是一个 shared_ptr，保证对象在使用期间不会被释放</span>
+    sp<span class="op">-&gt;</span><span class="fu">doSomething</span>();
+}</code></pre>
+
+<h3>23.4 智能指针选择速查</h3>
+<table>
+<tr><th>场景</th><th>用哪个</th></tr>
+<tr><td>独占所有权，简单场景</td><td><code>unique_ptr&lt;T&gt;</code></td></tr>
+<tr><td>共享所有权，多个地方持有同一对象</td><td><code>shared_ptr&lt;T&gt;</code></td></tr>
+<tr><td>观察者，不拥有对象，可能为空</td><td><code>weak_ptr&lt;T&gt;</code></td></tr>
+<tr><td>函数参数，不转移所有权</td><td><code>T&amp;</code> 或 <code>const T&amp;</code></td></tr>
+<tr><td>函数参数，可能为空</td><td><code>T*</code>（原始指针，不拥有所有权）</td></tr>
+<tr><td>函数返回，转移所有权</td><td><code>unique_ptr&lt;T&gt;</code></td></tr>
+</table>
+
+<hr>
+
+<h2 id="ch24">第 24 章 · 移动语义与右值引用</h2>
+
+<div class="card tip">
+<h4>移动语义解决什么问题？</h4>
+<p>在移动语义出现之前，C++ 中「传递大对象」意味着拷贝——分配内存 + 逐元素复制。<br>
+很多时候这种拷贝是浪费的：比如把临时对象放进 vector，拷贝完临时对象就销毁了。<br>
+移动语义让「窃取临时对象的资源」成为可能——只是指针赋值，零内存分配。</p>
+</div>
+
+<h3>24.1 左值与右值</h3>
+<pre><code><span class="co">// 简化理解：</span>
+<span class="co">// 左值 (lvalue)：有名字、有地址、可以取 &amp; 的对象</span>
+<span class="co">// 右值 (rvalue)：临时的、没有名字的、即将销毁的对象</span>
+
+<span class="dt">int</span> x = <span class="nu">42</span>;        <span class="co">// x 是左值，42 是右值</span>
+<span class="dt">int</span> y = x <span class="op">+</span> <span class="nu">1</span>;    <span class="co">// x+1 的结果是右值（临时值）</span>
+<span class="dt">int</span><span class="op">&amp;</span> ref = x;     <span class="co">// 左值引用，绑定到左值</span>
+<span class="co">// int&amp; bad = 42;  // 错误：左值引用不能绑定到右值</span>
+<span class="dt">int</span><span class="op">&amp;&amp;</span> rref = <span class="nu">42</span>;  <span class="co">// 右值引用，可以绑定到右值</span>
+rref = <span class="nu">100</span>;         <span class="co">// rref 现在可以修改了</span>
+
+<span class="co">// std::move 把左值转为右值引用（告诉编译器：别再用了）</span>
+<span class="dt">int</span><span class="op">&amp;&amp;</span> r2 = <span class="kw">std</span><span class="op">::</span><span class="fu">move</span>(x);  <span class="co">// x 之后的值是未指定的</span></code></pre>
+
+<h3>24.2 移动构造与移动赋值</h3>
+<pre><code><span class="kw">class</span> <span class="dt">Buffer</span> {
+    <span class="dt">size_t</span> size_;
+    <span class="dt">char</span><span class="op">*</span>  data_;
+<span class="kw">public</span>:
+    <span class="fu">Buffer</span>(<span class="dt">size_t</span> n) : <span class="fu">size_</span>(n), <span class="fu">data_</span>(<span class="kw">new</span> <span class="dt">char</span>[n]) {}
+
+    <span class="co">// 拷贝构造：深拷贝（昂贵）</span>
+    <span class="fu">Buffer</span>(<span class="dt">const</span> <span class="dt">Buffer</span><span class="op">&amp;</span> other) : <span class="fu">size_</span>(other.size_), <span class="fu">data_</span>(<span class="kw">new</span> <span class="dt">char</span>[other.size_]) {
+        <span class="kw">std</span><span class="op">::</span><span class="fu">memcpy</span>(data_, other.data_, size_);
+    }
+
+    <span class="co">// 移动构造：窃取资源（几乎免费）</span>
+    <span class="fu">Buffer</span>(<span class="dt">Buffer</span><span class="op">&amp;&amp;</span> other) <span class="kw">noexcept</span>   <span class="co">// noexcept 很重要！vector 扩容时依赖它</span>
+        : <span class="fu">size_</span>(other.size_), <span class="fu">data_</span>(other.data_)
+    {
+        other.size_ = <span class="nu">0</span>;
+        other.data_ = <span class="kw">nullptr</span>;  <span class="co">// 让 other 处于「有效但未指定」状态</span>
+    }
+
+    <span class="co">// 移动赋值</span>
+    <span class="dt">Buffer</span><span class="op">&amp;</span> <span class="kw">operator</span>=(<span class="dt">Buffer</span><span class="op">&amp;&amp;</span> other) <span class="kw">noexcept</span> {
+        <span class="kw">if</span> (<span class="kw">this</span> <span class="op">!=</span> <span class="op">&amp;</span>other) {
+            <span class="kw">delete</span>[] data_;
+            size_ = other.size_;
+            data_ = other.data_;
+            other.size_ = <span class="nu">0</span>;
+            other.data_ = <span class="kw">nullptr</span>;
+        }
+        <span class="kw">return</span> <span class="op">*</span><span class="kw">this</span>;
+    }
+
+    <span class="op">~</span><span class="fu">Buffer</span>() { <span class="kw">delete</span>[] data_; }
+};
+
+<span class="co">// 实际效果：</span>
+<span class="dt">Buffer</span> <span class="fu">createBuffer</span>() { <span class="kw">return</span> <span class="dt">Buffer</span>(<span class="nu">1024</span>); }
+<span class="dt">Buffer</span> b = <span class="fu">createBuffer</span>();  <span class="co">// 移动构造，不是拷贝构造（RVO/移动）</span></code></pre>
+
+<div class="card danger">
+<h4>noexcept 为什么重要</h4>
+<p><code>std::vector</code> 扩容时，如果元素的移动构造函数是 <code>noexcept</code>，vector 会用移动来迁移元素（快）；<br>
+如果不是 <code>noexcept</code>，vector 会退化到拷贝（慢，因为移动过程中抛异常无法恢复原状）。<br>
+<strong>所以：移动构造和移动赋值永远标记为 noexcept。</strong></p>
+</div>
+
+<hr>
+
+<h2 id="ch25">第 25 章 · Lambda 与函数式编程</h2>
+
+<h3>25.1 Lambda 语法</h3>
+<pre><code><span class="co">// 完整语法：</span>
+<span class="co">// [capture](params) -&gt; returntype { body }</span>
+<span class="co">// 返回类型通常可以省略</span>
+
+<span class="co">// 最简单的 lambda</span>
+<span class="kw">auto</span> hello = []() { <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> <span class="st">"Hello!</span><span class="pp">\n</span><span class="st">"</span>; };
+<span class="fu">hello</span>();
+
+<span class="co">// 带参数和返回类型</span>
+<span class="kw">auto</span> add = [](<span class="dt">int</span> a, <span class="dt">int</span> b) <span class="op">-&gt;</span> <span class="dt">int</span> { <span class="kw">return</span> a <span class="op">+</span> b; };
+<span class="fu">printf</span>(<span class="st">"%d</span><span class="pp">\n</span><span class="st">"</span>, <span class="fu">add</span>(<span class="nu">3</span>, <span class="nu">4</span>));</code></pre>
+
+<h3>25.2 捕获列表</h3>
+<pre><code><span class="dt">int</span> x = <span class="nu">10</span>;
+<span class="dt">int</span> y = <span class="nu">20</span>;
+
+<span class="co">// [=]  按值捕获所有外部变量（只读）</span>
+<span class="kw">auto</span> f1 = [=]() { <span class="kw">return</span> x <span class="op">+</span> y; };
+
+<span class="co">// [&amp;]  按引用捕获所有外部变量（可修改）</span>
+<span class="kw">auto</span> f2 = [<span class="op">&amp;</span>]() { x<span class="op">++</span>; y<span class="op">++</span>; };
+
+<span class="co">// [x, &amp;y]  混合捕获：x 按值，y 按引用</span>
+<span class="kw">auto</span> f3 = [x, <span class="op">&amp;</span>y]() { <span class="kw">return</span> x <span class="op">+</span> y; };
+
+<span class="co">// 初始化捕获 (C++14): 移动外部对象进入 lambda</span>
+<span class="kw">auto</span> ptr = <span class="kw">std</span><span class="op">::</span><span class="fu">make_unique</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span>(<span class="nu">42</span>);
+<span class="kw">auto</span> f4 = [p = <span class="kw">std</span><span class="op">::</span><span class="fu">move</span>(ptr)]() { <span class="kw">return</span> <span class="op">*</span>p; };</code></pre>
+
+<h3>25.3 Lambda 的本质</h3>
+<pre><code><span class="co">// Lambda 是编译器生成的匿名函数对象（仿函数/functor）</span>
+<span class="co">// 下面的 lambda：</span>
+<span class="kw">auto</span> lambda = [x](<span class="dt">int</span> y) { <span class="kw">return</span> x <span class="op">+</span> y; };
+
+<span class="co">// 大致等价于：</span>
+<span class="kw">struct</span> <span class="dt">__AnonymousLambda</span> {
+    <span class="dt">int</span> x;
+    <span class="dt">int</span> <span class="kw">operator</span>()(<span class="dt">int</span> y)<span class="kw">const</span> { <span class="kw">return</span> x <span class="op">+</span> y; }
+};
+<span class="kw">auto</span> lambda = <span class="dt">__AnonymousLambda</span>{x};</code></pre>
+
+<h3>25.4 Lambda 与 STL 算法结合</h3>
+<pre><code><span class="kw">std</span><span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> v = {<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>, <span class="nu">6</span>};
+
+<span class="co">// 过滤偶数</span>
+<span class="kw">std</span><span class="op">::</span><span class="fu">erase_if</span>(v, [](<span class="dt">int</span> n) { <span class="kw">return</span> n <span class="op">%</span> <span class="nu">2</span> <span class="op">==</span> <span class="nu">0</span>; });  <span class="co">// C++20</span>
+
+<span class="co">// 排序（按绝对值）</span>
+<span class="kw">std</span><span class="op">::</span><span class="fu">sort</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(), [](<span class="dt">int</span> a, <span class="dt">int</span> b) {
+    <span class="kw">return</span> <span class="fu">abs</span>(a) <span class="op">&lt;</span> <span class="fu">abs</span>(b);
+});
+
+<span class="co">// 查找第一个大于阈值的元素</span>
+<span class="dt">int</span> threshold = <span class="nu">3</span>;
+<span class="kw">auto</span> it = <span class="kw">std</span><span class="op">::</span><span class="fu">find_if</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(),
+    [threshold](<span class="dt">int</span> n) { <span class="kw">return</span> n <span class="op">&gt;</span> threshold; });
+
+<span class="co">// 自定义求和条件</span>
+<span class="dt">int</span> sum = <span class="kw">std</span><span class="op">::</span><span class="fu">accumulate</span>(v.<span class="fu">begin</span>(), v.<span class="fu">end</span>(), <span class="nu">0</span>,
+    [](<span class="dt">int</span> acc, <span class="dt">int</span> n) { <span class="kw">return</span> acc <span class="op">+</span> n <span class="op">*</span> n; });  <span class="co">// 平方和</span></code></pre>
+
+<hr>
+
+<h2 id="ch26">第 26 章 · 异常处理</h2>
+
+<h3>26.1 异常基础</h3>
+<pre><code><span class="co">// 抛出异常</span>
+<span class="dt">double</span> <span class="fu">divide</span>(<span class="dt">double</span> a, <span class="dt">double</span> b) {
+    <span class="kw">if</span> (b <span class="op">==</span> <span class="nu">0.0</span>) {
+        <span class="kw">throw</span> <span class="kw">std</span><span class="op">::</span><span class="fu">invalid_argument</span>(<span class="st">"division by zero"</span>);
+    }
+    <span class="kw">return</span> a <span class="op">/</span> b;
+}
+
+<span class="co">// 捕获异常</span>
+<span class="kw">try</span> {
+    <span class="dt">double</span> result = <span class="fu">divide</span>(<span class="nu">10.0</span>, <span class="nu">0.0</span>);
+} <span class="kw">catch</span> (<span class="dt">const</span> <span class="kw">std</span><span class="op">::</span>invalid_argument<span class="op">&amp;</span> e) {
+    <span class="kw">std</span><span class="op">::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">"Error: "</span> <span class="op">&lt;&lt;</span> e.<span class="fu">what</span>() <span class="op">&lt;&lt;</span> <span class="st">"</span><span class="pp">\n</span><span class="st">"</span>;
+} <span class="kw">catch</span> (<span class="dt">const</span> <span class="kw">std</span><span class="op">::</span>exception<span class="op">&amp;</span> e) {
+    <span class="co">// 捕获所有标准异常</span>
+    <span class="kw">std</span><span class="op">::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">"Standard exception: "</span> <span class="op">&lt;&lt;</span> e.<span class="fu">what</span>() <span class="op">&lt;&lt;</span> <span class="st">"</span><span class="pp">\n</span><span class="st">"</span>;
+} <span class="kw">catch</span> (...) {
+    <span class="co">// 捕获所有异常（不推荐，除非做清理工作然后重新抛出）</span>
+    <span class="kw">std</span><span class="op">::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">"Unknown exception</span><span class="pp">\n</span><span class="st">"</span>;
+    <span class="kw">throw</span>;  <span class="co">// 重新抛出</span>
+}</code></pre>
+
+<h3>26.2 RAII + 异常 = 安全</h3>
+<pre><code><span class="co">// ❌ 不安全：如果 doWork 抛异常，resource 永远不会释放</span>
+<span class="dt">void</span> <span class="fu">unsafe</span>() {
+    <span class="dt">Resource</span><span class="op">*</span> r = <span class="fu">acquireResource</span>();
+    <span class="fu">doWork</span>(r);          <span class="co">// 可能抛异常</span>
+    <span class="fu">releaseResource</span>(r); <span class="co">// 这行永远执行不到</span>
+}
+
+<span class="co">// ✅ 安全：RAII 保证析构函数一定被调用</span>
+<span class="dt">void</span> <span class="fu">safe</span>() {
+    <span class="dt">ResourceHandle</span> r;    <span class="co">// 构造函数获取资源</span>
+    <span class="fu">doWork</span>(r);           <span class="co">// 抛异常？没问题</span>
+}  <span class="co">// r 的析构函数自动调用，释放资源（栈展开 stack unwinding）</span></code></pre>
+
+<div class="card tip">
+<h4>异常使用原则</h4>
+<ul>
+  <li><strong>不要在析构函数中抛异常</strong>（如果栈展开过程中再抛异常，程序直接 terminate）</li>
+  <li><strong>异常用于真正的异常情况</strong>，不要用异常做正常流程控制</li>
+  <li><strong>按引用捕获异常</strong>（避免拷贝和切片）</li>
+  <li><strong>析构函数应该标记 noexcept</strong></li>
+  <li>析构函数默认就是 noexcept(true)</li>
+</ul>
+</div>
+
+<div style="background:var(--surface);border:2px solid var(--accent2);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent2);margin-top:0;font-size:1.4em;">第二阶段里程碑项目</h3>
+<p style="font-size:1.1em;"><strong>项目：实现一个 JSON 解析器 & 查询器</strong></p>
+<p>功能要求：解析 JSON 字符串为内部数据结构、支持 <code>key.subkey[0]</code> 路径查询、pretty-print 输出、错误位置报告。</p>
+<p>涉及知识点：递归下降解析、多态 AST 节点、智能指针管理、<code>std::variant</code>（C++17）、STL 容器、异常处理。</p>
+</div>
+
+<hr>
+
+<!-- ═══════════════ PART 3: ADVANCED ═══════════════ -->
+
+<h2 id="ch27">第 27 章 · 内存模型与缓存</h2>
+
+<h3>27.1 CPU 缓存层次</h3>
+<pre><code>
+    CPU Core
+    ┌──────────┐
+    │ Register │  &lt;── 最快：~1 cycle，几个字节
+    ├──────────┤
+    │ L1 Cache │  &lt;── ~4 cycles，32-64 KB
+    ├──────────┤
+    │ L2 Cache │  &lt;── ~12 cycles，256-512 KB
+    ├──────────┤
+    │ L3 Cache │  &lt;── ~40 cycles，4-32 MB（多核共享）
+    └──────────┘
+    ┌──────────┐
+    │   RAM    │  &lt;── ~100-300 cycles
+    ├──────────┤
+    │   SSD    │  &lt;── ~100,000+ cycles
+    └──────────┘</code></pre>
+
+<h3>27.2 缓存友好编程</h3>
+<pre><code><span class="co">// ❌ 缓存不友好：按列遍历（大跨步）</span>
+<span class="kw">for</span> (<span class="dt">int</span> j = <span class="nu">0</span>; j <span class="op">&lt;</span> N; j<span class="op">++</span>)
+    <span class="kw">for</span> (<span class="dt">int</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> M; i<span class="op">++</span>)
+        sum <span class="op">+=</span> matrix[i][j];  <span class="co">// 每次访问内存不连续，cache miss 多</span>
+
+<span class="co">// ✅ 缓存友好：按行遍历（连续内存）</span>
+<span class="kw">for</span> (<span class="dt">int</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> M; i<span class="op">++</span>)
+    <span class="kw">for</span> (<span class="dt">int</span> j = <span class="nu">0</span>; j <span class="op">&lt;</span> N; j<span class="op">++</span>)
+        sum <span class="op">+=</span> matrix[i][j];  <span class="co">// 连续访问，充分利用 cache line</span></code></pre>
+
+<h3>27.3 内存对齐与 false sharing</h3>
+<pre><code><span class="co">// false sharing：两个线程修改不同变量，但它们在同一 cache line 上</span>
+<span class="co">// 导致缓存一致协议不停地在核之间同步，性能剧降</span>
+
+<span class="kw">struct</span> <span class="dt">alignas</span>(<span class="nu">64</span>) PaddedCounter {  <span class="co">// 对齐到 64 字节（一个 cache line）</span>
+    <span class="kw">std</span><span class="op">::</span>atomic<span class="op">&lt;</span><span class="dt">int64_t</span><span class="op">&gt;</span> value{<span class="nu">0</span>};
+    <span class="co">// 隐含 padding 到 64 字节，避免 false sharing</span>
+};</code></pre>
+
+<hr>
+
+<h2 id="ch28">第 28 章 · 多线程与并发</h2>
+
+<h3>28.1 线程基础 (C++11)</h3>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;thread&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;mutex&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;atomic&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;condition_variable&gt;</span>
+
+<span class="co">// 创建线程</span>
+<span class="kw">std</span><span class="op">::</span>thread t([]() {
+    <span class="kw">std</span><span class="op">::</span>cout <span class="op">&lt;&lt;</span> <span class="st">"Hello from thread "</span> <span class="op">&lt;&lt;</span> <span class="kw">std</span><span class="op">::</span><span class="kw">this_thread</span><span class="op">::</span><span class="fu">get_id</span>() <span class="op">&lt;&lt;</span> <span class="st">"</span><span class="pp">\n</span><span class="st">"</span>;
+});
+t.<span class="fu">join</span>();  <span class="co">// 等待线程完成</span>
+<span class="co">// t.detach();  // 分离线程（后台运行，不再可控）</span></code></pre>
+
+<h3>28.2 mutex 与锁</h3>
+<pre><code><span class="kw">std</span><span class="op">::</span>mutex mtx;
+<span class="dt">int</span> shared_counter = <span class="nu">0</span>;
+
+<span class="dt">void</span> <span class="fu">increment</span>() {
+    <span class="kw">std</span><span class="op">::</span>lock_guard<span class="op">&lt;</span><span class="kw">std</span><span class="op">::</span>mutex<span class="op">&gt;</span> <span class="fu">lock</span>(mtx);  <span class="co">// RAII 加锁</span>
+    shared_counter<span class="op">++</span>;
+}  <span class="co">// lock_guard 析构时自动解锁</span>
+
+<span class="co">// std::scoped_lock (C++17)：可以同时锁多个 mutex，避免死锁</span>
+<span class="kw">std</span><span class="op">::</span>mutex m1, m2;
+<span class="dt">void</span> <span class="fu">transfer</span>() {
+    <span class="kw">std</span><span class="op">::</span>scoped_lock <span class="fu">lock</span>(m1, m2);  <span class="co">// 原子地锁住两个 mutex</span>
+    <span class="co">// ... 安全操作 ...</span>
+}</code></pre>
+
+<h3>28.3 atomic —— 无锁编程</h3>
+<pre><code><span class="kw">std</span><span class="op">::</span>atomic<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> counter{<span class="nu">0</span>};
+
+<span class="co">// 不需要 mutex，原子操作保证线程安全</span>
+counter.<span class="fu">fetch_add</span>(<span class="nu">1</span>);   <span class="co">// counter++（原子）</span>
+<span class="dt">int</span> old = counter.<span class="fu">exchange</span>(<span class="nu">0</span>);  <span class="co">// 设置为 0 并返回旧值（原子）</span>
+counter.<span class="fu">store</span>(<span class="nu">42</span>);       <span class="co">// 写入</span>
+<span class="dt">int</span> val = counter.<span class="fu">load</span>(); <span class="co">// 读取</span>
+
+<span class="co">// CAS (Compare-And-Swap)：无锁数据结构的基础</span>
+<span class="dt">int</span> expected = <span class="nu">10</span>;
+<span class="dt">int</span> desired  = <span class="nu">20</span>;
+<span class="dt">bool</span> success = counter.<span class="fu">compare_exchange_strong</span>(expected, desired);
+<span class="co">// 如果 counter == expected，则设置为 desired，返回 true</span>
+<span class="co">// 否则把 counter 当前值写入 expected，返回 false</span></code></pre>
+
+<h3>28.4 生产者-消费者模式</h3>
+<pre><code><span class="kw">std</span><span class="op">::</span>mutex mtx;
+<span class="kw">std</span><span class="op">::</span>condition_variable cv;
+<span class="kw">std</span><span class="op">::</span>queue<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> data_queue;
+<span class="dt">bool</span> done = <span class="kw">false</span>;
+
+<span class="co">// 生产者</span>
+<span class="dt">void</span> <span class="fu">producer</span>() {
+    <span class="kw">for</span> (<span class="dt">int</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> <span class="nu">100</span>; i<span class="op">++</span>) {
+        {
+            <span class="kw">std</span><span class="op">::</span>lock_guard <span class="fu">lock</span>(mtx);
+            data_queue.<span class="fu">push</span>(i);
+        }
+        cv.<span class="fu">notify_one</span>();  <span class="co">// 通知一个等待中的消费者</span>
+    }
+    {
+        <span class="kw">std</span><span class="op">::</span>lock_guard <span class="fu">lock</span>(mtx);
+        done = <span class="kw">true</span>;
+    }
+    cv.<span class="fu">notify_all</span>();
+}
+
+<span class="co">// 消费者</span>
+<span class="dt">void</span> <span class="fu">consumer</span>() {
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        <span class="kw">std</span><span class="op">::</span>unique_lock <span class="fu">lock</span>(mtx);
+        cv.<span class="fu">wait</span>(lock, []{ <span class="kw">return</span> <span class="op">!</span>data_queue.<span class="fu">empty</span>() <span class="op">||</span> done; });
+
+        <span class="kw">while</span> (<span class="op">!</span>data_queue.<span class="fu">empty</span>()) {
+            <span class="dt">int</span> val = data_queue.<span class="fu">front</span>();
+            data_queue.<span class="fu">pop</span>();
+            lock.<span class="fu">unlock</span>();  <span class="co">// 处理数据时释放锁</span>
+            <span class="co">// ... process val ...</span>
+            lock.<span class="fu">lock</span>();
+        }
+
+        <span class="kw">if</span> (done <span class="op">&amp;&amp;</span> data_queue.<span class="fu">empty</span>()) <span class="kw">break</span>;
+    }
+}</code></pre>
+
+<div class="card warn">
+<h4>练习 28-1：线程安全的 RingBuffer</h4>
+<p>实现无锁（或低竞争）的环形缓冲区 RingBuffer（固定容量），支持多生产者-多消费者。</p>
+</div>
+
+<hr>
+
+<h2 id="ch29">第 29 章 · 设计模式 in C++</h2>
+
+<h3>29.1 单例 (Singleton) — 线程安全的现代写法</h3>
+<pre><code><span class="kw">class</span> <span class="dt">Config</span> {
+<span class="kw">public</span>:
+    <span class="kw">static</span> <span class="dt">Config</span><span class="op">&amp;</span> <span class="fu">instance</span>() {
+        <span class="kw">static</span> <span class="dt">Config</span> inst;  <span class="co">// C++11 保证线程安全的懒加载</span>
+        <span class="kw">return</span> inst;
+    }
+
+    <span class="co">// 禁止拷贝和移动</span>
+    <span class="fu">Config</span>(<span class="dt">const</span> <span class="dt">Config</span><span class="op">&amp;</span>) = <span class="kw">delete</span>;
+    <span class="dt">Config</span><span class="op">&amp;</span> <span class="kw">operator</span>=(<span class="dt">const</span> <span class="dt">Config</span><span class="op">&amp;</span>) = <span class="kw">delete</span>;
+
+<span class="kw">private</span>:
+    <span class="fu">Config</span>() = <span class="kw">default</span>;  <span class="co">// 构造函数 private</span>
+};</code></pre>
+
+<h3>29.2 PIMPL — 编译防火墙</h3>
+<pre><code><span class="co">// widget.h — 对外暴露的接口，稳定不变</span>
+<span class="pp">#include</span> <span class="st">&lt;memory&gt;</span>
+
+<span class="kw">class</span> <span class="dt">Widget</span> {
+<span class="kw">public</span>:
+    <span class="fu">Widget</span>();
+    <span class="op">~</span><span class="fu">Widget</span>();                    <span class="co">// 析构函数必须在 .cpp 中定义</span>
+    <span class="fu">Widget</span>(<span class="dt">Widget</span><span class="op">&amp;&amp;</span>) <span class="kw">noexcept</span>;       <span class="co">// 移动构造</span>
+    <span class="dt">Widget</span><span class="op">&amp;</span> <span class="kw">operator</span>=(<span class="dt">Widget</span><span class="op">&amp;&amp;</span>) <span class="kw">noexcept</span>;
+
+    <span class="dt">void</span> <span class="fu">doSomething</span>();
+    <span class="dt">int</span>  <span class="fu">getValue</span>() <span class="kw">const</span>;
+
+<span class="kw">private</span>:
+    <span class="kw">struct</span> Impl;                     <span class="co">// 前置声明</span>
+    <span class="kw">std</span><span class="op">::</span>unique_ptr<span class="op">&lt;</span>Impl<span class="op">&gt;</span> pimpl_;  <span class="co">// 指向实现的指针</span>
+};
+
+<span class="co">// widget.cpp — 实现细节，改动不影响头文件</span>
+<span class="kw">struct</span> <span class="dt">Widget</span><span class="op">::</span>Impl {
+    <span class="kw">std</span><span class="op">::</span>string name;
+    <span class="dt">int</span>         value;
+    <span class="co">// ... 大量私有成员，随便改，不影响编译依赖</span>
+    <span class="dt">void</span> <span class="fu">doWork</span>() { <span class="co">/* ... */</span> }
+};
+
+<span class="dt">Widget</span><span class="op">::</span><span class="fu">Widget</span>() : <span class="fu">pimpl_</span>(<span class="kw">std</span><span class="op">::</span><span class="fu">make_unique</span><span class="op">&lt;</span>Impl<span class="op">&gt;</span>()) {}
+<span class="dt">Widget</span><span class="op">::~</span><span class="fu">Widget</span>() = <span class="kw">default</span>;  <span class="co">// 必须在 Impl 完整定义之后</span>
+<span class="dt">Widget</span><span class="op">::</span><span class="fu">Widget</span>(<span class="dt">Widget</span><span class="op">&amp;&amp;</span>) <span class="kw">noexcept</span> = <span class="kw">default</span>;
+<span class="dt">Widget</span><span class="op">&amp;</span> <span class="dt">Widget</span><span class="op">::</span><span class="kw">operator</span>=(<span class="dt">Widget</span><span class="op">&amp;&amp;</span>) <span class="kw">noexcept</span> = <span class="kw">default</span>;
+
+<span class="dt">void</span> <span class="dt">Widget</span><span class="op">::</span><span class="fu">doSomething</span>() { pimpl_<span class="op">-&gt;</span><span class="fu">doWork</span>(); }
+<span class="dt">int</span>  <span class="dt">Widget</span><span class="op">::</span><span class="fu">getValue</span>() <span class="kw">const</span> { <span class="kw">return</span> pimpl_<span class="op">-&gt;</span>value; }</code></pre>
+
+<div class="card tip">
+<h4>PIMPL 的优势</h4>
+<ul>
+  <li><strong>减少编译依赖</strong>：改了实现类不需要重新编译所有 include 了 widget.h 的文件</li>
+  <li><strong>隐藏实现细节</strong>：对外只暴露接口</li>
+  <li><strong>ABI 稳定</strong>：库的二进制兼容性</li>
+</ul>
+</div>
+
+<hr>
+
+<h2 id="ch30">第 30 章 · CMake 构建系统</h2>
+
+<pre><code><span class="co"># CMakeLists.txt — 现代 CMake 最佳实践</span>
+<span class="fu">cmake_minimum_required</span>(VERSION <span class="nu">3.20</span>)
+<span class="fu">project</span>(MyProject VERSION <span class="nu">1.0</span>.<span class="nu">0</span> LANGUAGES CXX)
+
+<span class="co"># 设置 C++ 标准</span>
+<span class="fu">set</span>(CMAKE_CXX_STANDARD <span class="nu">20</span>)
+<span class="fu">set</span>(CMAKE_CXX_STANDARD_REQUIRED ON)
+<span class="fu">set</span>(CMAKE_CXX_EXTENSIONS OFF)
+
+<span class="co"># 创建库（不创建可执行文件时用 STATIC 或 SHARED）</span>
+<span class="fu">add_library</span>(mylib STATIC
+    src/foo.cpp
+    src/bar.cpp
+)
+
+<span class="co"># 指定头文件路径（PUBLIC：使用者也需要）</span>
+<span class="fu">target_include_directories</span>(mylib PUBLIC include)
+
+<span class="co"># 链接依赖库</span>
+<span class="fu">find_package</span>(fmt CONFIG REQUIRED)  <span class="co"># 查找 {fmt} 库</span>
+<span class="fu">target_link_libraries</span>(mylib PRIVATE fmt<span class="op">::</span>fmt)
+
+<span class="co"># 创建可执行文件</span>
+<span class="fu">add_executable</span>(myapp src/main.cpp)
+<span class="fu">target_link_libraries</span>(myapp PRIVATE mylib)
+
+<span class="co"># 编译选项</span>
+<span class="fu">target_compile_options</span>(mylib PRIVATE <span class="op">-</span>Wall <span class="op">-</span>Wextra <span class="op">-</span>Werror <span class="op">-</span>Wpedantic)
+
+<span class="co"># 测试（需要 CTest）</span>
+<span class="fu">enable_testing</span>()
+<span class="fu">add_executable</span>(tests test/test_main.cpp)
+<span class="fu">target_link_libraries</span>(tests PRIVATE mylib)
+<span class="fu">add_test</span>(NAME mytests COMMAND tests)</code></pre>
+
+<p>编译命令：</p>
+<pre><code>cmake -B build -DCMAKE_BUILD_TYPE=Debug    <span class="co"># 配置（生成构建系统）</span>
+cmake --build build -j$(nproc)             <span class="co"># 编译</span>
+cmake --build build --target test          <span class="co"># 运行测试</span></code></pre>
+
+<hr>
+
+<h2 id="ch31">第 31 章 · GDB 调试艺术</h2>
+
+<h3>31.1 核心命令</h3>
+<pre><code><span class="co"># 编译：必须加 -g，建议 -O0（关闭优化）</span>
+g++ -g -O0 -o program program.cpp
+
+<span class="co"># 启动 GDB</span>
+gdb ./program
+
+<span class="co"># ── 基本操作 ──</span>
+<span class="kw">run</span>              <span class="co"># 运行程序（可加命令行参数）</span>
+<span class="kw">start</span>            <span class="co"># 运行并在 main 第一行停下</span>
+<span class="kw">quit</span>             <span class="co"># 退出</span>
+
+<span class="co"># ── 断点 ──</span>
+<span class="kw">break</span> main       <span class="co"># 在 main 函数入口设断点</span>
+<span class="kw">break</span> foo.cpp:<span class="nu">42</span>  <span class="co"># 在 foo.cpp 的第 42 行设断</span>
+<span class="kw">break</span> foo.cpp:<span class="nu">42</span> <span class="kw">if</span> x <span class="op">&gt;</span> <span class="nu">10</span>  <span class="co"># 条件断点</span>
+<span class="kw">info</span> breakpoints <span class="co"># 查看所有断点</span>
+<span class="kw">delete</span> <span class="nu">1</span>        <span class="co"># 删除断点 1</span>
+
+<span class="co"># ── 执行控制 ──</span>
+<span class="kw">continue</span> (c)     <span class="co"># 继续执行到下一个断点</span>
+<span class="kw">next</span> (n)         <span class="co"># 单步执行（不进入函数内部）</span>
+<span class="kw">step</span> (s)         <span class="co"># 单步执行（进入函数内部）</span>
+<span class="kw">finish</span>           <span class="co"># 执行到当前函数返回</span>
+<span class="kw">until</span> <span class="nu">42</span>        <span class="co"># 执行到第 42 行</span>
+
+<span class="co"># ── 查看数据 ──</span>
+<span class="kw">print</span> x          <span class="co"># 打印变量 x 的值</span>
+<span class="kw">print</span> <span class="op">*</span>ptr       <span class="co"># 打印指针指向的内容</span>
+<span class="kw">print</span> arr[<span class="nu">0</span>]@<span class="nu">10</span>  <span class="co"># 打印数组前 10 个元素</span>
+<span class="kw">display</span> x        <span class="co"># 每步都自动显示 x</span>
+<span class="kw">info</span> locals      <span class="co"># 显示所有局部变量</span>
+<span class="kw">info</span> args        <span class="co"># 显示函数参数</span>
+<span class="kw">ptype</span> MyClass    <span class="co"># 显示类型定义</span>
+
+<span class="co"># ── 栈帧 ──</span>
+<span class="kw">backtrace</span> (bt)   <span class="co"># 查看调用栈</span>
+<span class="kw">frame</span> <span class="nu">2</span>         <span class="co"># 切换到栈帧 2</span>
+<span class="kw">up</span> / <span class="kw">down</span>        <span class="co"># 上移/下移栈帧</span></code></pre>
+
+<h3>31.2 调试崩溃程序</h3>
+<pre><code><span class="co"># 方法 1：直接用 GDB 运行</span>
+gdb ./program
+(gdb) run
+
+<span class="co"># 方法 2：分析 core dump</span>
+ulimit -c unlimited            <span class="co"># 允许生成 core dump</span>
+./program                       <span class="co"># 崩溃后产生 core 文件</span>
+gdb ./program core             <span class="co"># 用 GDB 分析 core dump</span>
+(gdb) bt                       <span class="co"># 崩溃时的调用栈</span>
+(gdb) frame <span class="nu">0</span>                  <span class="co"># 崩溃点</span>
+(gdb) info registers           <span class="co"># 寄存器状态</span></code></pre>
+
+<div class="card warn">
+<h4>练习 31-1：调试实战</h4>
+<p>故意写一个有 buffer overflow 和 use-after-free 的程序，用 GDB 定位它们。<br>
+再用 ASan (<code>-fsanitize=address</code>) 运行，观察 ASan 如何精准报告。<br>
+最后用 valgrind 检查同一个程序。理解三种工具各自的优势和局限。</p>
+</div>
+
+<hr>
+
+<h2 id="ch32">第 32 章 · 性能优化方法论</h2>
+
+<h3>32.1 优化铁律</h3>
+<ol>
+  <li><strong>先测量，再优化。</strong> 不靠直觉猜哪里慢。</li>
+  <li><strong>优化算法复杂度优先于优化常数。</strong> O(n²)→O(n log n) 比减少几次函数调用重要得多。</li>
+  <li><strong>perf / Instruments 是你的眼睛。</strong></li>
+</ol>
+
+<h3>32.2 常见优化手段</h3>
+<pre><code><span class="co">// 1. 减少不必要的拷贝</span>
+<span class="dt">void</span> <span class="fu">process</span>(<span class="dt">const</span> <span class="kw">std</span><span class="op">::</span>string<span class="op">&amp;</span> s);  <span class="co">// ✅ 传 const 引用，不是传值</span>
+
+<span class="co">// 2. 预分配容器空间</span>
+<span class="kw">std</span><span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> v;
+v.<span class="fu">reserve</span>(<span class="nu">100000</span>);  <span class="co">// ✅ 一次分配，避免多次扩容</span>
+
+<span class="co">// 3. 用 emplace 代替 push/insert（原地构造，少一次移动/拷贝）</span>
+v.<span class="fu">emplace_back</span>(arg1, arg2, arg3);  <span class="co">// ✅ 优于 push_back(T(arg1, arg2, arg3))</span>
+
+<span class="co">// 4. string_view 代替 const string&amp;（零拷贝字符串视图，C++17）</span>
+<span class="dt">void</span> <span class="fu">parse</span>(<span class="kw">std</span><span class="op">::</span>string_view sv);  <span class="co">// 不拥有数据，免拷贝</span>
+
+<span class="co">// 5. 分支预测友好的代码</span>
+<span class="co">// 把最可能执行的分支放在 if 里，不太可能的放 else</span>
+<span class="co">// 或者用 __builtin_expect (Linux) / LIKELY/UNLIKELY 宏</span>
+<span class="kw">if</span> (<span class="cn">LIKELY</span>(ptr <span class="op">!=</span> <span class="kw">nullptr</span>)) {  <span class="co">// 告诉编译器这个分支概率高</span>
+    ptr<span class="op">-&gt;</span><span class="fu">doWork</span>();
+}</code></pre>
+
+<h3>32.3 性能分析工具</h3>
+<table>
+<tr><th>平台</th><th>工具</th><th>用途</th></tr>
+<tr><td>Linux</td><td><code>perf</code></td><td>采样 profiler，看 CPU 时间花在哪里</td></tr>
+<tr><td>Linux</td><td><code>valgrind --tool=callgrind</code></td><td>详细的函数调用开销</td></tr>
+<tr><td>macOS</td><td>Instruments (Xcode)</td><td>Time Profiler, Allocations, Leaks</td></tr>
+<tr><td>通用</td><td><code>gprof</code></td><td>基础的函数级 profiling</td></tr>
+</table>
+
+<pre><code><span class="co"># Linux perf 快速使用：</span>
+perf record ./myprogram          <span class="co"># 记录性能数据</span>
+perf report                      <span class="co"># 查看报告</span>
+perf stat ./myprogram            <span class="co"># 查看硬件计数器（cache miss、分支预测等）</span></code></pre>
+
+<hr>
+
+<h2 id="ch33">第 33 章 · 网络编程</h2>
+
+<h3>33.1 Berkeley Sockets 基础</h3>
+<pre><code><span class="co">// TCP Echo Server (简化版)</span>
+<span class="pp">#include</span> <span class="st">&lt;sys/socket.h&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;netinet/in.h&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;unistd.h&gt;</span>
+
+<span class="dt">int</span> <span class="fu">create_server</span>(<span class="dt">int</span> port) {
+    <span class="dt">int</span> fd = <span class="fu">socket</span>(AF_INET, SOCK_STREAM, <span class="nu">0</span>);  <span class="co">// TCP socket</span>
+
+    <span class="kw">struct</span> sockaddr_in addr = {};
+    addr.sin_family      = AF_INET;
+    addr.sin_port        = <span class="fu">htons</span>(port);
+    addr.sin_addr.s_addr = INADDR_ANY;          <span class="co">// 监听所有接口</span>
+
+    <span class="fu">bind</span>(fd, (<span class="kw">struct</span> sockaddr<span class="op">*</span>)<span class="op">&amp;</span>addr, <span class="kw">sizeof</span>(addr));
+    <span class="fu">listen</span>(fd, <span class="nu">5</span>);   <span class="co">// 最大 5 个等待连接</span>
+
+    <span class="kw">while</span> (<span class="kw">true</span>) {
+        <span class="dt">int</span> client = <span class="fu">accept</span>(fd, <span class="cn">NULL</span>, <span class="cn">NULL</span>);
+        <span class="dt">char</span> buf[<span class="nu">1024</span>];
+        <span class="dt">ssize_t</span> n = <span class="fu">read</span>(client, buf, <span class="kw">sizeof</span>(buf));
+        <span class="fu">write</span>(client, buf, n);  <span class="co">// echo</span>
+        <span class="fu">close</span>(client);
+    }
+    <span class="fu">close</span>(fd);
+    <span class="kw">return</span> <span class="nu">0</span>;
+}</code></pre>
+
+<h3>33.2 epoll (Linux) / kqueue (macOS) — I/O 多路复用</h3>
+<pre><code><span class="co">// epoll 模型（Linux 上高性能服务器的核心）</span>
+<span class="co">// 核心思想：用单线程管理成千上万个连接，仅在数据就绪时才处理</span>
+
+<span class="dt">int</span> epfd = <span class="fu">epoll_create1</span>(<span class="nu">0</span>);
+<span class="kw">struct</span> epoll_event ev, events[MAX_EVENTS];
+
+ev.events = EPOLLIN;                  <span class="co">// 关注可读事件</span>
+ev.data.fd = server_fd;
+<span class="fu">epoll_ctl</span>(epfd, EPOLL_CTL_ADD, server_fd, <span class="op">&amp;</span>ev);
+
+<span class="kw">while</span> (<span class="kw">true</span>) {
+    <span class="dt">int</span> nfds = <span class="fu">epoll_wait</span>(epfd, events, MAX_EVENTS, <span class="op">-</span><span class="nu">1</span>);
+    <span class="kw">for</span> (<span class="dt">int</span> i = <span class="nu">0</span>; i <span class="op">&lt;</span> nfds; i<span class="op">++</span>) {
+        <span class="kw">if</span> (events[i].data.fd <span class="op">==</span> server_fd) {
+            <span class="co">// 新连接</span>
+        } <span class="kw">else</span> {
+            <span class="co">// 已有连接上有数据到达</span>
+        }
+    }
+}</code></pre>
+
+<hr>
+
+<h2 id="ch34">第 34 章 · 系统编程</h2>
+
+<h3>34.1 进程：fork, exec, wait</h3>
+<pre><code><span class="pp">#include</span> <span class="st">&lt;unistd.h&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;sys/wait.h&gt;</span>
+
+<span class="dt">pid_t</span> pid = <span class="fu">fork</span>();
+<span class="kw">if</span> (pid <span class="op">==</span> <span class="nu">0</span>) {
+    <span class="co">// 子进程</span>
+    <span class="fu">execlp</span>(<span class="st">"ls"</span>, <span class="st">"ls"</span>, <span class="st">"-la"</span>, <span class="cn">NULL</span>);  <span class="co">// 替换当前进程镜像</span>
+    <span class="co">// execlp 成功后不会返回，失败返回 -1</span>
+    <span class="fu">perror</span>(<span class="st">"execlp"</span>);
+    <span class="fu">_exit</span>(<span class="nu">1</span>);
+} <span class="kw">else</span> <span class="kw">if</span> (pid <span class="op">&gt;</span> <span class="nu">0</span>) {
+    <span class="co">// 父进程</span>
+    <span class="dt">int</span> status;
+    <span class="fu">waitpid</span>(pid, <span class="op">&amp;</span>status, <span class="nu">0</span>);  <span class="co">// 等待子进程结束</span>
+} <span class="kw">else</span> {
+    <span class="co">// fork 失败</span>
+    <span class="fu">perror</span>(<span class="st">"fork"</span>);
+}</code></pre>
+
+<h3>34.2 管道与重定向</h3>
+<pre><code><span class="co">// 实现 shell 管道：ls | wc -l</span>
+<span class="dt">int</span> pipefd[<span class="nu">2</span>];
+<span class="fu">pipe</span>(pipefd);  <span class="co">// 创建管道：pipefd[0] 读端，pipefd[1] 写端</span>
+
+<span class="kw">if</span> (<span class="fu">fork</span>() <span class="op">==</span> <span class="nu">0</span>) {
+    <span class="co">// 子进程 1：ls，输出到管道</span>
+    <span class="fu">dup2</span>(pipefd[<span class="nu">1</span>], STDOUT_FILENO);  <span class="co">// stdout → 管道写端</span>
+    <span class="fu">close</span>(pipefd[<span class="nu">0</span>]); <span class="fu">close</span>(pipefd[<span class="nu">1</span>]);
+    <span class="fu">execlp</span>(<span class="st">"ls"</span>, <span class="st">"ls"</span>, <span class="cn">NULL</span>);
+}
+
+<span class="kw">if</span> (<span class="fu">fork</span>() <span class="op">==</span> <span class="nu">0</span>) {
+    <span class="co">// 子进程 2：wc -l，从管道读取</span>
+    <span class="fu">dup2</span>(pipefd[<span class="nu">0</span>], STDIN_FILENO);   <span class="co">// stdin ← 管道读端</span>
+    <span class="fu">close</span>(pipefd[<span class="nu">0</span>]); <span class="fu">close</span>(pipefd[<span class="nu">1</span>]);
+    <span class="fu">execlp</span>(<span class="st">"wc"</span>, <span class="st">"wc"</span>, <span class="st">"-l"</span>, <span class="cn">NULL</span>);
+}
+
+<span class="fu">close</span>(pipefd[<span class="nu">0</span>]); <span class="fu">close</span>(pipefd[<span class="nu">1</span>]);
+<span class="fu">wait</span>(<span class="cn">NULL</span>); <span class="fu">wait</span>(<span class="cn">NULL</span>);</code></pre>
+
+<hr>
+
+<!-- ═══════════════ PART 4: PROJECTS ═══════════════ -->
+
+<h2 id="projects">项目路线图：从入门到精通</h2>
+
+<p>这些项目按照难度递增排列。每完成一个，你就能解锁下一层级的能力。</p>
+
+<div class="project-card">
+<h3>项目 1：行列式计算器 <span class="badge easy">入门</span></h3>
+<p><strong>目标：</strong>C 语言基本功训练。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>从文件读取 N×N 矩阵</li>
+  <li>用递归计算行列式（拉普拉斯展开）</li>
+  <li>支持浮点数，输出精确结果</li>
+  <li>处理非法输入并给出有意义的错误信息</li>
+</ul>
+<p><strong>涉及：</strong>数组、递归、文件 I/O、错误处理、动态内存</p>
+</div>
+
+<div class="project-card">
+<h3>项目 2：自定义内存分配器 <span class="badge easy">入门</span></h3>
+<p><strong>目标：</strong>深入理解内存管理。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>实现 <code>my_malloc(size)</code> 和 <code>my_free(ptr)</code></li>
+  <li>使用链表管理空闲块（first-fit / best-fit 策略）</li>
+  <li>实现 coalescing（合并相邻空闲块）</li>
+  <li>添加边界标记防止越界</li>
+  <li>统计碎片率</li>
+</ul>
+<p><strong>涉及：</strong>指针、链表、内存对齐、系统调用 sbrk/mmap</p>
+</div>
+
+<div class="project-card">
+<h3>项目 3：Mini Shell <span class="badge medium">进阶</span></h3>
+<p><strong>目标：</strong>理解操作系统的进程模型。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>执行外部命令（PATH 查找）</li>
+  <li>内建命令：<code>cd</code>、<code>exit</code>、<code>history</code></li>
+  <li>管道 <code>|</code>（任意长度管道链）</li>
+  <li>重定向 <code>&gt; &lt; &gt;&gt;</code></li>
+  <li>后台执行 <code>&amp;</code></li>
+  <li>信号处理（Ctrl+C 不退出 shell）</li>
+</ul>
+<p><strong>涉及：</strong>fork/exec/wait、pipe/dup2、信号处理、字符串解析、进程组</p>
+</div>
+
+<div class="project-card">
+<h3>项目 4：JSON 解析器 <span class="badge medium">进阶</span></h3>
+<p><strong>目标：</strong>掌握递归下降解析和多态设计。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>完整的 JSON 解析（对象、数组、字符串、数字、bool、null）</li>
+  <li>使用 <code>std::variant</code> 表示 JSON 值</li>
+  <li>支持 <code>key.subkey[0].field</code> 路径查询</li>
+  <li>Pretty-print（带缩进格式化输出）</li>
+  <li>精准的错误位置报告（第几行第几列）</li>
+</ul>
+<p><strong>涉及：</strong>递归下降、variant、多态、异常处理、字符串处理</p>
+</div>
+
+<div class="project-card">
+<h3>项目 5：多线程 Web 服务器 <span class="badge medium">进阶</span></h3>
+<p><strong>目标：</strong>掌握网络编程和并发模型。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>支持 HTTP/1.1 GET 请求</li>
+  <li>线程池模型（worker threads + task queue）</li>
+  <li>静态文件服务（MIME 类型识别）</li>
+  <li>支持 Keep-Alive 连接</li>
+  <li>简单的访问日志</li>
+  <li>用 wrk/ab 做压力测试，逐步优化性能</li>
+</ul>
+<p><strong>涉及：</strong>sockets、线程池、条件变量、HTTP 协议、I/O 多路复用</p>
+</div>
+
+<div class="project-card">
+<h3>项目 6：Mini Redis <span class="badge hard">高级</span></h3>
+<p><strong>目标：</strong>理解数据库和网络协议设计。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>支持 Redis 协议（RESP）</li>
+  <li>数据结构：String、List、Hash、Set、Sorted Set</li>
+  <li>键过期（惰性删除 + 定期删除）</li>
+  <li>持久化：AOF（Append Only File）</li>
+  <li>单线程事件循环（epoll/kqueue）</li>
+  <li>用 redis-benchmark 做性能测试</li>
+</ul>
+<p><strong>涉及：</strong>协议解析、数据结构设计、I/O 多路复用、持久化、性能优化</p>
+</div>
+
+<div class="project-card">
+<h3>项目 7：简易 C++ 编译器前端 <span class="badge hard">高级</span></h3>
+<p><strong>目标：</strong>理解编译原理，真正理解语言本身。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>词法分析（Lexer）：Tokenize C++ 子集代码</li>
+  <li>语法分析（Parser）：生成 AST</li>
+  <li>语义分析：类型检查、作用域解析</li>
+  <li>代码生成：输出 C 代码或 LLVM IR</li>
+  <li>支持：变量声明、函数、if/while/for、struct</li>
+</ul>
+<p><strong>涉及：</strong>编译原理四阶段、AST 设计、符号表、类型系统</p>
+</div>
+
+<div class="project-card">
+<h3>项目 8：Key-Value 存储引擎 <span class="badge hard">高级</span></h3>
+<p><strong>目标：</strong>理解 LSM-Tree 和存储系统设计。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>LSM-Tree 架构：MemTable + SSTable</li>
+  <li>写操作：先写 WAL（预写日志），再写 MemTable</li>
+  <li>读操作：MemTable → Bloom Filter → SSTable</li>
+  <li>Compaction：后台合并 SSTable</li>
+  <li>范围查询</li>
+  <li>崩溃恢复</li>
+</ul>
+<p><strong>涉及：</strong>LSM-Tree、WAL、Bloom Filter、文件格式设计、性能优化</p>
+</div>
+
+<div class="project-card">
+<h3>项目 9：协程库 <span class="badge expert">专家</span></h3>
+<p><strong>目标：</strong>理解上下文切换和并发原语的底层实现。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>用户态协程（有栈协程，非无栈）</li>
+  <li>手动切换上下文（汇编或 ucontext/boost.context）</li>
+  <li>协程调度器（支持挂起/恢复/让步）</li>
+  <li>基于协程的生成器（generator）和异步 I/O</li>
+  <li>对比性能：协程 vs 线程 vs 回调</li>
+</ul>
+<p><strong>涉及：** 汇编、寄存器、调用约定、栈管理、上下文切换、调度算法</p>
+</div>
+
+<div class="project-card">
+<h3>项目 10：简易游戏引擎 <span class="badge expert">专家</span></h3>
+<p><strong>目标：</strong>综合运用所有知识完成一个大型系统。</p>
+<p><strong>要求：</strong></p>
+<ul>
+  <li>ECS（Entity Component System）架构</li>
+  <li>游戏循环（固定时间步长）</li>
+  <li>2D 渲染（SDL2 或直接 OpenGL）</li>
+  <li>物理系统（碰撞检测、简单刚体）</li>
+  <li>资源管理（纹理、音频、配置的加载/卸载）</li>
+  <li>事件系统（输入、碰撞、自定义事件）</li>
+  <li>用这个引擎做一个简单的打砖块或平台跳跃游戏</li>
+</ul>
+<p><strong>涉及：</strong>ECS 架构、渲染管线、物理模拟、资源管理、事件驱动、性能优化</p>
+</div>
+
+<hr>
+
+<h2 id="resources">推荐资源</h2>
+
+<table>
+<tr><th>类型</th><th>名称</th><th>说明</th></tr>
+<tr><td>📖 书</td><td><em>C Programming: A Modern Approach (K. N. King)</em></td><td>C 语言最佳入门教材</td></tr>
+<tr><td>📖 书</td><td><em>C Programming Language (K&R)</em></td><td>C 语言圣经，作者就是 C 的创造者</td></tr>
+<tr><td>📖 书</td><td><em>C++ Primer (5th Edition)</em></td><td>C++ 入门首选（注意不是 Primer Plus）</td></tr>
+<tr><td>📖 书</td><td><em>Effective Modern C++ (Scott Meyers)</em></td><td>C++11/14 最佳实践，必读</td></tr>
+<tr><td>📖 书</td><td><em>Computer Systems: A Programmer's Perspective (CSAPP)</em></td><td>理解计算机系统的神书</td></tr>
+<tr><td>🔧 工具</td><td><a href="https://godbolt.org">Compiler Explorer (godbolt.org)</a></td><td>在线看编译器生成的汇编代码</td></tr>
+<tr><td>🔧 工具</td><td><a href="https://cppreference.com">cppreference.com</a></td><td>C/C++ 标准库权威参考</td></tr>
+<tr><td>🎮 练习</td><td><a href="https://leetcode.com">LeetCode</a></td><td>用 C++ 刷算法，STL 练到肌肉记忆</td></tr>
+</table>
+
+<div class="card tip" style="margin-top:40px;">
+<h4>最后的建议</h4>
+<p>
+C/C++ 不是一门「学会就能放下的语言」。它每年都在演化（C++20/23/26），
+你需要持续学习。但核心的东西——<strong>内存模型、指针、RAII、编译链接、性能思维</strong>——一旦掌握，就是终身受用的底层能力。
+</p>
+<p>
+这份讲义只是一个起点。<strong>真正的老师是编译器、调试器和你的好奇心。</strong>
+当你不满足于「代码能跑」，开始去理解「为什么能跑」的时候，你就已经走在成为高手的路上了。
+</p>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Academy · 工程师全栈修炼平台</title>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d;
+  --text: #c9d1d9; --t2: #8b949e; --accent: #58a6ff;
+  --green: #3fb950; --yellow: #d2991d; --red: #f85149; --purple: #a371f7;
+  --sidebar-w: 260px; --topbar-h: 48px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6;
+  display: flex; flex-direction: column;
+}
+
+/* ── Top Bar ── */
+#topbar {
+  height: var(--topbar-h); min-height: var(--topbar-h);
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px;
+  z-index: 100; gap: 16px;
+}
+#topbar .logo { font-weight: 800; font-size: 16px; color: #fff; letter-spacing: 0.5px; }
+#topbar .logo span { color: var(--accent); }
+#topbar .stats { margin-left: auto; font-size: 12px; color: var(--t2); display: flex; gap: 16px; }
+#topbar .stats b { color: var(--text); }
+#hamburger { display: none; background: none; border: none; color: var(--text); font-size: 20px; cursor: pointer; padding: 4px 8px; }
+
+/* ── Layout ── */
+#app { display: flex; flex: 1; overflow: hidden; }
+
+/* ── Sidebar ── */
+#sidebar {
+  width: var(--sidebar-w); min-width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  overflow-y: auto; overflow-x: hidden;
+  transition: margin-left 0.25s ease;
+}
+#sidebar .search-box {
+  position: sticky; top: 0; background: var(--surface);
+  padding: 12px; border-bottom: 1px solid var(--border); z-index: 2;
+}
+#sidebar .search-box input {
+  width: 100%; padding: 7px 12px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--bg);
+  color: var(--text); font-size: 13px; outline: none;
+}
+#sidebar .search-box input:focus { border-color: var(--accent); }
+
+#sidebar .subject-item { border-bottom: 1px solid rgba(48,54,61,0.5); }
+#sidebar .subject-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; cursor: pointer; user-select: none;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  transition: background 0.12s;
+}
+#sidebar .subject-header:hover { background: rgba(88,166,255,0.06); }
+#sidebar .subject-header .icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+#sidebar .subject-header .arrow { margin-left: auto; font-size: 10px; transition: transform 0.2s; color: var(--t2); }
+#sidebar .subject-header.open .arrow { transform: rotate(90deg); }
+#sidebar .subject-header.active { background: rgba(88,166,255,0.12); color: #fff; }
+#sidebar .chapter-list { display: none; background: rgba(0,0,0,0.15); }
+#sidebar .chapter-list.open { display: block; }
+#sidebar .chapter-list a {
+  display: block; padding: 5px 14px 5px 44px;
+  font-size: 12px; color: var(--t2); text-decoration: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: all 0.12s; border-left: 2px solid transparent;
+}
+#sidebar .chapter-list a:hover { color: var(--text); background: rgba(88,166,255,0.04); }
+#sidebar .chapter-list a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(88,166,255,0.06); }
+
+/* ── Main Content ── */
+#main { flex: 1; overflow: hidden; position: relative; }
+#content-frame { width: 100%; height: 100%; border: none; background: var(--bg); }
+#welcome {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  pointer-events: none; z-index: 0; padding: 40px;
+}
+#welcome.hidden { display: none; }
+#welcome h1 { font-size: 2.2em; color: #fff; margin-bottom: 12px; }
+#welcome h1 span { color: var(--accent); }
+#welcome p { color: var(--t2); max-width: 500px; margin-bottom: 32px; }
+#welcome .subject-cards {
+  display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+  max-width: 800px; pointer-events: auto;
+}
+#welcome .s-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 18px; cursor: pointer;
+  text-align: left; width: 220px; transition: all 0.15s;
+  text-decoration: none; color: var(--text);
+}
+#welcome .s-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+#welcome .s-card .s-icon { font-size: 24px; margin-bottom: 6px; }
+#welcome .s-card .s-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+#welcome .s-card .s-meta { font-size: 11px; color: var(--t2); }
+
+/* ── Mobile ── */
+@media (max-width: 768px) {
+  #hamburger { display: block; }
+  #sidebar { position: fixed; left: 0; top: var(--topbar-h); bottom: 0; z-index: 99; margin-left: calc(-1 * var(--sidebar-w)); }
+  #sidebar.mobile-open { margin-left: 0; }
+  #welcome h1 { font-size: 1.5em; }
+  #welcome .s-card { width: 140px; padding: 10px 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP BAR ═══ -->
+<div id="topbar">
+  <button id="hamburger" onclick="toggleSidebar()">☰</button>
+  <div class="logo">🏛 <span>Tech</span>Academy</div>
+  <div class="stats">
+    <span>学科 <b id="subjectCount">11</b></span>
+    <span>章节 <b id="chapterCount">—</b></span>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav id="sidebar">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="搜索章节或学科..." oninput="filterSidebar()">
+  </div>
+  <div id="sidebarNav"></div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<main id="main">
+  <iframe id="content-frame" style="display:none;"></iframe>
+  <div id="welcome">
+    <h1>工程师的<span>全栈</span>修炼平台</h1>
+    <p>11 个学科，170+ 章节，40+ 梯度项目。从操作系统内核到分布式架构，从编译原理到逆向工程。</p>
+    <div class="subject-cards" id="welcomeCards"></div>
+  </div>
+</main>
+
+</div>
+
+<script src="js/config.js"></script>
+<script>
+// ─── State ───
+let activeSubjectId = null;
+let activeChapterIdx = null;
+
+// ─── Init ───
+document.addEventListener('DOMContentLoaded', () => {
+  buildSidebar();
+  buildWelcomeCards();
+  document.getElementById('subjectCount').textContent = ACADEMY_CONFIG.subjects.length;
+  countTotalChapters();
+  // 点击内容区关闭移动侧边栏
+  document.getElementById('main').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('mobile-open');
+  });
+});
+
+function countTotalChapters() {
+  let total = 0;
+  ACADEMY_CONFIG.subjects.forEach(s => {
+    s.chapters.forEach(c => { if (!c.startsWith('0.')) total++; });
+  });
+  document.getElementById('chapterCount').textContent = total;
+}
+
+// ─── Build Sidebar ───
+function buildSidebar() {
+  const nav = document.getElementById('sidebarNav');
+  nav.innerHTML = '';
+  ACADEMY_CONFIG.subjects.forEach((subj, si) => {
+    const div = document.createElement('div');
+    div.className = 'subject-item';
+    div.setAttribute('data-subject', subj.id);
+    div.setAttribute('data-search-text', subj.name + ' ' + subj.tags.join(' '));
+
+    const header = document.createElement('div');
+    header.className = 'subject-header';
+    header.innerHTML = `
+      <span class="icon">${subj.icon}</span>
+      <span>${subj.name}</span>
+      <span class="arrow">▶</span>
+    `;
+    header.onclick = () => toggleSubject(subj.id, header);
+
+    const list = document.createElement('div');
+    list.className = 'chapter-list';
+    list.id = 'chapters-' + subj.id;
+
+    subj.chapters.forEach((ch, ci) => {
+      const a = document.createElement('a');
+      a.href = '#';
+      a.textContent = ch;
+      a.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openChapter(subj, ci);
+      };
+      list.appendChild(a);
+    });
+
+    div.appendChild(header);
+    div.appendChild(list);
+    nav.appendChild(div);
+  });
+}
+
+// ─── Toggle Subject ───
+function toggleSubject(subjectId, headerEl) {
+  const list = document.getElementById('chapters-' + subjectId);
+  const isOpen = list.classList.contains('open');
+  // close all
+  document.querySelectorAll('.chapter-list.open').forEach(l => l.classList.remove('open'));
+  document.querySelectorAll('.subject-header.open').forEach(h => h.classList.remove('open'));
+  if (!isOpen) {
+    list.classList.add('open');
+    headerEl.classList.add('open');
+  }
+}
+
+// ─── Open Chapter ───
+function openChapter(subj, chapterIdx) {
+  activeSubjectId = subj.id;
+  activeChapterIdx = chapterIdx;
+  const iframe = document.getElementById('content-frame');
+  const welcome = document.getElementById('welcome');
+  welcome.classList.add('hidden');
+  iframe.style.display = 'block';
+
+  // Build URL with chapter anchor
+  let anchor = '';
+  const chTitle = subj.chapters[chapterIdx];
+  if (chapterIdx === 0) {
+    anchor = '#intro';
+  } else if (chTitle.includes('导言')) {
+    anchor = '#intro';
+  } else {
+    const numMatch = chTitle.match(/^(\d+)\./);
+    if (numMatch) {
+      anchor = '#ch' + String(numMatch[1]).padStart(2, '0');
+    }
+  }
+
+  const url = subj.path + anchor;
+
+  // Inject CSS to hide original sidebars in iframe
+  iframe.onload = () => {
+    try {
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+      // Hide the original sidebar
+      const origSidebar = iframeDoc.querySelector('#sidebar');
+      if (origSidebar) origSidebar.style.display = 'none';
+      // Adjust main content margin
+      const origMain = iframeDoc.querySelector('#main');
+      if (origMain) {
+        origMain.style.marginLeft = '0';
+        origMain.style.padding = '32px 48px';
+        origMain.style.maxWidth = '100%';
+      }
+      // Fix the iframe body scrolling
+      iframeDoc.body.style.overflow = 'auto';
+      iframeDoc.documentElement.style.overflow = 'auto';
+      // Scroll to anchor if needed
+      if (anchor && iframeDoc.querySelector(anchor)) {
+        setTimeout(() => {
+          iframeDoc.querySelector(anchor).scrollIntoView({ behavior: 'smooth' });
+        }, 200);
+      }
+    } catch(e) {
+      // Cross-origin restriction — that's ok, sidebar will still show
+    }
+  };
+  iframe.src = url;
+
+  // Update sidebar active state
+  document.querySelectorAll('.subject-header.active').forEach(h => h.classList.remove('active'));
+  document.querySelectorAll('.chapter-list a.active').forEach(a => a.classList.remove('active'));
+  const header = document.querySelector(`[data-subject="${subj.id}"] .subject-header`);
+  if (header) header.classList.add('active');
+  const chapterLinks = document.querySelectorAll('#chapters-' + subj.id + ' a');
+  if (chapterLinks[chapterIdx]) chapterLinks[chapterIdx].classList.add('active');
+  // Auto expand the subject
+  const list = document.getElementById('chapters-' + subj.id);
+  if (list && !list.classList.contains('open')) {
+    list.classList.add('open');
+    if (header) header.classList.add('open');
+  }
+
+  // Mobile: close sidebar
+  document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+// ─── Welcome Cards ───
+function buildWelcomeCards() {
+  const container = document.getElementById('welcomeCards');
+  ACADEMY_CONFIG.subjects.forEach(subj => {
+    const card = document.createElement('a');
+    card.className = 's-card';
+    card.href = '#';
+    card.onclick = (e) => {
+      e.preventDefault();
+      openChapter(subj, 0);
+    };
+    card.innerHTML = `
+      <div class="s-icon">${subj.icon}</div>
+      <div class="s-name">${subj.name}</div>
+      <div class="s-meta">${subj.chapters.length} 章 · ${subj.tags.join(' · ')}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// ─── Search ───
+function filterSidebar() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.subject-item').forEach(item => {
+    const text = item.getAttribute('data-search-text') || '';
+    if (!query || text.toLowerCase().includes(query)) {
+      item.style.display = '';
+      // Also search chapters
+      const links = item.querySelectorAll('.chapter-list a');
+      let anyVisible = false;
+      links.forEach(a => {
+        if (!query || a.textContent.toLowerCase().includes(query)) {
+          a.style.display = ''; anyVisible = true;
+        } else {
+          a.style.display = 'none';
+        }
+      });
+      if (query && anyVisible && !text.toLowerCase().includes(query)) {
+        // Show item but highlight matching chapters
+        const list = item.querySelector('.chapter-list');
+        if (list && !list.classList.contains('open')) {
+          list.classList.add('open');
+          item.querySelector('.subject-header')?.classList.add('open');
+        }
+      }
+    } else {
+      item.style.display = 'none';
+    }
+  });
+}
+
+// ─── Mobile Toggle ───
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+}
+
+// ─── Keyboard Shortcuts ───
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('searchInput').value = '';
+    filterSidebar();
+    document.getElementById('sidebar').classList.remove('mobile-open');
+  }
+});
+</script>
+</body>
+</html>

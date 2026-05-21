@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数据库系统 · 从零到精通</title>
+<style>:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#c9d1d9;--t2:#8b949e;--accent:#58a6ff;--a2:#f78166;--green:#3fb950;--yellow:#d2991d;--red:#f85149;--purple:#a371f7;--code-bg:#1c2128;--sw:280px}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;display:flex}#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:24px 16px;z-index:10}#sidebar h2{font-size:15px;color:var(--accent);margin-bottom:16px}#sidebar nav a{display:block;color:var(--t2);text-decoration:none;padding:4px 0;font-size:13px}#sidebar nav a:hover{color:var(--text)}#sidebar nav .pt{color:var(--a2);font-weight:700;font-size:13px;margin-top:18px;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}#main{margin-left:var(--sw);padding:48px 64px;max-width:960px;width:100%}h1{font-size:2.4em;margin-bottom:8px;color:#fff}h1 sub{font-size:.5em;color:var(--t2);display:block;margin-top:4px}h2{font-size:1.6em;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:56px;margin-bottom:20px}h3{font-size:1.2em;color:var(--green);margin-top:36px;margin-bottom:12px}h4{font-size:1em;color:var(--yellow);margin-top:24px;margin-bottom:8px}p{margin-bottom:14px}ul,ol{margin:0 0 14px 24px}li{margin-bottom:6px}strong{color:#fff}em{color:var(--yellow);font-style:normal}code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-size:.9em;font-family:"SF Mono","Fira Code",monospace;color:var(--a2)}pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:16px 20px;overflow-x:auto;margin-bottom:18px;font-size:.88em;white-space:pre-wrap}pre code{background:none;padding:0;color:var(--text);font-size:inherit}.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:16px}.card.warn{border-left:4px solid var(--yellow)}.card.tip{border-left:4px solid var(--green)}.card.danger{border-left:4px solid var(--red)}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-right:6px}.badge.easy{background:#1b3a22;color:var(--green)}.badge.medium{background:#3a2e0a;color:var(--yellow)}.badge.hard{background:#3a1a1a;color:var(--red)}.badge.expert{background:#2a1a3a;color:var(--purple)}.project-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px}.project-card h3{margin-top:0}table{width:100%;border-collapse:collapse;margin-bottom:18px}th,td{border:1px solid var(--border);padding:8px 12px;font-size:.9em}th{background:var(--surface);color:var(--accent)}hr{border:none;border-top:1px solid var(--border);margin:40px 0}@media(max-width:900px){#sidebar{display:none}#main{margin-left:0;padding:24px}}</style>
+</head>
+<body>
+<aside id="sidebar"><h2>数据库修炼手册</h2><nav>
+<a href="#intro">0. 导言</a>
+<div class="pt">第一部分 · 关系数据库</div>
+<a href="#ch01">1. 关系模型与 SQL</a>
+<a href="#ch02">2. SQL 高级查询</a>
+<a href="#ch03">3. 存储引擎</a>
+<a href="#ch04">4. 索引：B+Tree 深度解析</a>
+<a href="#ch05">5. 查询优化与执行计划</a>
+<div class="pt">第二部分 · 事务</div>
+<a href="#ch06">6. 事务与 ACID</a>
+<a href="#ch07">7. 并发控制</a>
+<a href="#ch08">8. 恢复与日志</a>
+<div class="pt">第三部分 · 进阶</div>
+<a href="#ch09">9. 分布式数据库</a>
+<a href="#ch10">10. NoSQL 矩阵</a>
+<a href="#ch11">11. 数据库设计范式</a>
+<a href="#projects">项目路线图</a>
+</nav></aside>
+<main id="main">
+
+<h1 id="intro">数据库系统 · 从零到精通<sub>理解数据如何被存储、查询、保护</sub></h1>
+<div class="card tip"><h4>数据库的两大核心问题</h4><p><strong>存储</strong>：数据怎么组织在磁盘上才能快速读写？<br><strong>查询</strong>：怎么从海量数据中找到你想要的几行？<br><strong>事务</strong>：多个并发操作怎么保证数据一致性？</p></div>
+
+<hr><h2 id="ch01">第 1 章 · 关系模型与 SQL</h2>
+<h3>1.1 关系代数</h3>
+<table>
+<tr><th>操作</th><th>符号</th><th>SQL</th><th>含义</th></tr>
+<tr><td>选择</td><td>σ<sub>条件</sub>(R)</td><td><code>WHERE</code></td><td>过滤行</td></tr>
+<tr><td>投影</td><td>π<sub>列</sub>(R)</td><td><code>SELECT col1, col2</code></td><td>保留指定列</td></tr>
+<tr><td>连接</td><td>R ⋈ S</td><td><code>JOIN ... ON</code></td><td>按条件合并两表</td></tr>
+<tr><td>并</td><td>R ∪ S</td><td><code>UNION</code></td><td>合并行（去重）</td></tr>
+<tr><td>差</td><td>R − S</td><td><code>EXCEPT</code></td><td>在 R 中但不在 S 中</td></tr>
+<tr><td>交</td><td>R ∩ S</td><td><code>INTERSECT</code></td><td>同时存在于两者</td></tr>
+<tr><td>聚合</td><td>γ<sub>列,函数</sub>(R)</td><td><code>GROUP BY + 聚合函数</code></td><td>分组统计</td></tr>
+</table>
+
+<h3>1.2 SQL 执行顺序</h3>
+<pre><code>
+SELECT ...              <span class="co">-- 5. 投影</span>
+  FROM ...              <span class="co">-- 1. 扫描表</span>
+  JOIN ... ON ...       <span class="co">-- 2. 连接</span>
+ WHERE ...              <span class="co">-- 3. 过滤</span>
+ GROUP BY ...           <span class="co">-- 4. 分组</span>
+HAVING ...              <span class="co">-- 6. 分组后过滤</span>
+ ORDER BY ...           <span class="co">-- 7. 排序</span>
+ LIMIT ...              <span class="co">-- 8. 截取</span></code></pre>
+
+<div class="card warn"><h4>练习 1-1</h4><p>在 PostgreSQL 中创建一个电商数据库：users、orders、order_items、products。写 SQL：每个用户的总消费额、本月销量 Top 10 商品、从未下单的用户。</p></div>
+<hr>
+
+<h2 id="ch02">第 2 章 · SQL 高级查询</h2>
+<h3>2.1 JOIN 类型</h3>
+<pre><code>
+INNER JOIN      : 只保留两边都匹配的行
+LEFT JOIN       : 保留左表所有行，右表无匹配填 NULL
+RIGHT JOIN      : 保留右表所有行
+FULL OUTER JOIN : 保留两边所有行
+CROSS JOIN      : 笛卡尔积（慎用，100w × 100w = 爆炸）
+
+SELECT u.name, o.total
+FROM users u
+LEFT JOIN orders o ON u.id = o.user_id
+             -- ↑ 即使没有订单的用户也会出现（o.total 为 NULL）</code></pre>
+
+<h3>2.2 窗口函数 (Window Function)</h3>
+<pre><code>
+<span class="co">-- 窗口函数 = 在分组内做计算但不合并行</span>
+<span class="co">-- 语法: func() OVER (PARTITION BY col ORDER BY col)</span>
+
+<span class="co">-- 每人订单按金额排名</span>
+SELECT user_id, amount,
+    ROW_NUMBER()   OVER (PARTITION BY user_id ORDER BY amount DESC) AS rank,
+    SUM(amount)    OVER (PARTITION BY user_id) AS user_total,
+    amount <span class="op">*</span> <span class="nu">100.0</span> <span class="op">/</span> SUM(amount) OVER (PARTITION BY user_id) AS pct
+FROM orders;
+
+<span class="co">-- 七天滑动平均</span>
+SELECT dt, amount,
+    AVG(amount) OVER (ORDER BY dt ROWS BETWEEN <span class="nu">6</span> PRECEDING AND CURRENT ROW) AS ma7
+FROM daily_sales;</code></pre>
+
+<h3>2.3 CTE 与递归查询</h3>
+<pre><code>
+<span class="co">-- CTE (Common Table Expression)：让复杂查询可读</span>
+WITH monthly_sales AS (
+    SELECT DATE_TRUNC(<span class="st">'month'</span>, created_at) AS month,
+           SUM(amount) AS total
+    FROM orders
+    GROUP BY <span class="nu">1</span>
+)
+SELECT month, total, LAG(total) OVER (ORDER BY month) AS prev_total
+FROM monthly_sales;
+
+<span class="co">-- 递归 CTE：查询组织树</span>
+WITH RECURSIVE org_tree AS (
+    SELECT id, name, manager_id, <span class="nu">1</span> AS level FROM employees WHERE manager_id IS NULL
+    UNION ALL
+    SELECT e.id, e.name, e.manager_id, t.level <span class="op">+</span> <span class="nu">1</span>
+    FROM employees e JOIN org_tree t ON e.manager_id = t.id
+)
+SELECT <span class="op">*</span> FROM org_tree;</code></pre>
+<hr>
+
+<h2 id="ch03">第 3 章 · 存储引擎</h2>
+<h3>3.1 数据页 (Page) 结构</h3>
+<pre><code>
+PostgreSQL 页结构（默认 8KB）：
+┌─────────────────────────┐
+│ PageHeader (24 bytes)    │  ← LSN、空闲空间指针、标志位
+├─────────────────────────┤
+│ ItemId 数组              │  ← 每个 (offset, length, flags)，4 bytes/项
+│ (从页头向下增长)          │
+│                          │
+│  ← 空闲空间 →             │
+│                          │
+│ Tuple 数据               │  ← 实际行数据
+│ (从页尾向上增长)          │
+├─────────────────────────┤
+│ Special (索引页使用)      │
+└─────────────────────────┘</code></pre>
+
+<h3>3.2 堆组织 vs 索引组织</h3>
+<table>
+<tr><th></th><th>堆表 (Heap)</th><th>索引组织表 (IOT)</th></tr>
+<tr><td>代表</td><td>PostgreSQL, Oracle (默认)</td><td>MySQL InnoDB (聚簇索引)</td></tr>
+<tr><td>数据存储</td><td>无序，任意位置</td><td>按主键排序存储在 B+Tree 叶子节点</td></tr>
+<tr><td>主键查找</td><td>先查索引 → 回表 (两次 I/O)</td><td>一次 B+Tree 遍历 (一次 I/O*)</td></tr>
+<tr><td>二级索引</td><td>存物理行指针 (ctid)</td><td>存主键值 (二次查找)</td></tr>
+<tr><td>插入</td><td>任意页，较快</td><td>需找到正确位置，页分裂</td></tr>
+</table>
+<hr>
+
+<h2 id="ch04">第 4 章 · 索引：B+Tree 深度解析</h2>
+<div class="card tip"><h4>B+Tree 为什么统治数据库索引</h4><p>1. <strong>自平衡</strong>：所有叶子节点在同一深度，查找 O(log n)<br>2. <strong>高扇出</strong>：内节点只存 key（不存数据），一个节点可存几百个 key，树的高度极低<br>3. <strong>叶子链表</strong>：叶子节点之间有双向指针，支持高效范围扫描<br>4. <strong>磁盘友好</strong>：节点大小 = 页大小（8KB/16KB），一次 I/O 读整页</p></div>
+
+<pre><code>
+B+Tree 结构：
+                 [30 | 70]           ← 内节点（只存 key + 子节点指针）
+                /    |    \
+           [10|20] [40|50] [80|90]   ← 内节点
+          /  |  \   ...              ← ...
+        叶子: [5]→[10]→[15]→[20]→... ← 叶子节点（存 key + 数据/指针，双向链表）
+
+查找 key=45 的过程：
+1. 从根开始：45 在 30 和 70 之间 → 走中间分支
+2. 到内节点 [40|50]：45 在 40 和 50 之间 → 走中间分支
+3. 到叶子节点，找到 45（或发现不存在）</code></pre>
+
+<h3>索引类型速查</h3>
+<table>
+<tr><th>索引类型</th><th>数据结构</th><th>适用场景</th><th>PostgreSQL</th></tr>
+<tr><td>B-Tree</td><td>B+Tree 变体</td><td>=, &lt;, &gt;, BETWEEN, LIKE 'abc%'</td><td>默认，99% 的场景</td></tr>
+<tr><td>Hash</td><td>哈希表</td><td>仅等值查询 =</td><td>支持</td></tr>
+<tr><td>GIN</td><td>倒排索引</td><td>数组包含 @&gt;、全文检索 tsvector</td><td>支持</td></tr>
+<tr><td>GiST</td><td>通用搜索树</td><td>几何、范围、全文检索</td><td>支持</td></tr>
+<tr><td>BRIN</td><td>块范围索引</td><td>有序大表，索引极小</td><td>支持</td></tr>
+</table>
+
+<div class="card danger"><h4>索引不是越多越好</h4><p>每个索引都拖慢 INSERT/UPDATE/DELETE（因为要同步更新索引）。建索引前先看查询频率和慢查询日志。用 <code>EXPLAIN ANALYZE</code> 验证索引实际被使用了。</p></div>
+<hr>
+
+<h2 id="ch05">第 5 章 · 查询优化与执行计划</h2>
+<h3>5.1 EXPLAIN 阅读指南</h3>
+<pre><code>
+EXPLAIN ANALYZE SELECT <span class="op">*</span> FROM orders WHERE user_id = <span class="nu">42</span>;
+
+<span class="co">-- 输出解读：</span>
+Seq Scan on orders  (cost=<span class="nu">0.00</span>..<span class="nu">550.00</span> rows=<span class="nu">5</span> width=<span class="nu">100</span>) (actual time=<span class="nu">0.050</span>..<span class="nu">12.300</span> rows=<span class="nu">3</span> loops=<span class="nu">1</span>)
+  Filter: (user_id = <span class="nu">42</span>)
+  Rows Removed by Filter: <span class="nu">9997</span>
+Planning Time: <span class="nu">0.150</span> ms
+Execution Time: <span class="nu">12.350</span> ms
+
+解读：
+- Seq Scan：全表扫描（坏信号，大表上需要索引）
+- cost：0.00 启动代价, 550.00 总代价（单位是「顺序页读取」）
+- actual rows=3：只返回 3 行，但扫描了 10000 行（坏）
+- 需要创建索引：CREATE INDEX ON orders(user_id);</code></pre>
+
+<h3>5.2 常见 JOIN 算法</h3>
+<table>
+<tr><th>算法</th><th>原理</th><th>适用场景</th></tr>
+<tr><td>Nested Loop</td><td>外表每行 → 内表全扫/索引查</td><td>外表小 + 内表有索引</td></tr>
+<tr><td>Hash Join</td><td>建哈希表 → 探测匹配</td><td>等值连接，无索引的大表</td></tr>
+<tr><td>Merge Join</td><td>两表排序 → 归并匹配</td><td>两表已在 join key 上排序</td></tr>
+</table>
+<hr>
+
+<h2 id="ch06">第 6 章 · 事务与 ACID</h2>
+<h3>6.1 隔离级别与异常现象</h3>
+<table>
+<tr><th>隔离级别</th><th>脏读</th><th>不可重复读</th><th>幻读</th></tr>
+<tr><td>READ UNCOMMITTED</td><td>✅ 可能</td><td>可能</td><td>可能</td></tr>
+<tr><td>READ COMMITTED</td><td>❌</td><td>✅ 可能</td><td>可能</td></tr>
+<tr><td>REPEATABLE READ</td><td>❌</td><td>❌</td><td>✅ 可能 (PG 防止了)</td></tr>
+<tr><td>SERIALIZABLE</td><td>❌</td><td>❌</td><td>❌</td></tr>
+</table>
+
+<pre><code>
+脏读：读到未提交事务的数据
+T1: UPDATE balance = balance - 100 WHERE id=1  (未提交)
+T2: SELECT balance FROM accounts WHERE id=1    -- 读到扣了 100 后的值
+T1: ROLLBACK                                    -- 回滚了！T2 读到的是脏数据
+
+不可重复读：同一事务内两次读到不同值
+T2: SELECT balance FROM accounts WHERE id=1  -- 500
+T1: UPDATE balance = 400 WHERE id=1; COMMIT;
+T2: SELECT balance FROM accounts WHERE id=1  -- 400（不一致！）
+
+幻读：同一事务内两次查到不同数量的行
+T2: SELECT COUNT(*) FROM accounts WHERE balance &gt; 100  -- 3 行
+T1: INSERT INTO accounts VALUES (4, 200); COMMIT;
+T2: SELECT COUNT(*) FROM accounts WHERE balance &gt; 100  -- 4 行（多了！）</code></pre>
+
+<div class="card warn"><h4>默认隔离级别</h4><ul><li>PostgreSQL: <strong>READ COMMITTED</strong>（可改为 REPEATABLE READ 或 SERIALIZABLE）</li><li>MySQL/InnoDB: <strong>REPEATABLE READ</strong></li><li>生产环境大多用 RC，关键财务操作升级到 SERIALIZABLE</li></ul></div>
+<hr>
+
+<h2 id="ch07">第 7 章 · 并发控制</h2>
+<h3>7.1 两阶段锁 (2PL)</h3>
+<pre><code>
+两阶段锁协议：
+- 增长阶段 (Growing Phase)：只能获取锁，不能释放
+- 收缩阶段 (Shrinking Phase)：只能释放锁，不能获取
+
+只要遵守 2PL，调度就是冲突可串行化的。
+但实际数据库（MySQL, PG）用的是 MVCC，不是纯 2PL。</code></pre>
+
+<h3>7.2 MVCC (多版本并发控制)</h3>
+<pre><code>
+核心思想：写不阻塞读，读不阻塞写。
+
+实现方式：
+- 每行数据有多个版本，通过事务 ID 和可见性规则决定读哪个版本
+- UPDATE = 标记旧版本删除 + 插入新版本
+- 旧版本由 VACUUM (PG) 或 Purge 线程 (MySQL) 回收
+
+PostgreSQL 的可见性规则（简化）：
+行可见当且仅当：
+1. 创建该版本的事务已提交
+2. 并且不在当前事务开始之后的「快照」中
+3. 并且该版本未被删除（或删除事务在快照中未提交）
+
+MVCC 的快照隔离 (SI) 提供了 REPEATABLE READ 而不需要加锁。</code></pre>
+<hr>
+
+<h2 id="ch08">第 8 章 · 恢复与日志</h2>
+<h3>8.1 WAL (Write-Ahead Logging)</h3>
+<pre><code>
+核心规则：在数据页写入磁盘之前，日志必须先持久化。
+
+WAL 流程：
+1. 事务修改数据页（在内存中，Buffer Pool）
+2. 生成 WAL 记录（描述修改了什么）
+3. 提交时，确保 WAL 刷盘 (fsync)
+4. 数据页稍后批量刷盘 (Checkpoint)
+
+崩溃恢复：
+- 从最后一个 Checkpoint 开始，重放 WAL 日志（REDO）
+- 未提交事务的修改通过 UNDO 回滚
+
+WAL 也是流复制（主从同步）和 PITR（时间点恢复）的基础。</code></pre>
+
+<h3>8.2 ARIES 算法</h3>
+<pre><code>
+ARIES (Algorithms for Recovery and Isolation Exploiting Semantics)
+是工业级恢复算法的标准。
+
+三个阶段：
+1. Analysis (分析)：从 Checkpoint 开始扫描日志，重建脏页表和事务表
+2. REDO (重做)：重放所有操作（包括未提交事务的），恢复到崩溃前状态
+3. UNDO (撤销)：回滚未提交事务的操作（从后向前）
+
+关键 LSN (Log Sequence Number)：
+每条日志、每个数据页都有自己的 LSN。
+REDO 规则：如果 pageLSN &lt; logLSN，才重做（避免重复）
+UNDO 规则：倒序处理 loser transactions</code></pre>
+<hr>
+
+<h2 id="ch09">第 9 章 · 分布式数据库</h2>
+<h3>9.1 数据分片策略</h3>
+<table>
+<tr><th>策略</th><th>原理</th><th>优点</th><th>缺点</th></tr>
+<tr><td>Range 分片</td><td>按范围划分 (A-M, N-Z)</td><td>范围查询高效</td><td>热点</td></tr>
+<tr><td>Hash 分片</td><td>hash(key) % N</td><td>均匀分布</td><td>扩容需大量迁移</td></tr>
+<tr><td>一致性哈希</td><td>虚拟节点 + 哈希环</td><td>扩容只影响相邻节点</td><td>实现复杂</td></tr>
+<tr><td>Directory-based</td><td>查元数据表定位</td><td>灵活</td><td>多一次查找</td></tr>
+</table>
+
+<h3>9.2 主从复制</h3>
+<pre><code>
+同步复制:  主库等待至少 1 个从库确认写入后才返回提交成功
+异步复制:  主库提交后异步发送给从库
+半同步:    至少 1 个从库收到日志（但不一定应用）
+
+复制延迟问题：
+- 写主读从导致读到旧数据（「读你所写」一致性）
+- 解决：关键操作读主库 / 主库等从库追上</code></pre>
+<hr>
+
+<h2 id="ch10">第 10 章 · NoSQL 矩阵</h2>
+<table>
+<tr><th>类型</th><th>代表</th><th>数据模型</th><th>适用场景</th></tr>
+<tr><td>KV 存储</td><td>Redis, DynamoDB</td><td>Key → Value</td><td>缓存、会话、计数</td></tr>
+<tr><td>文档数据库</td><td>MongoDB, CouchDB</td><td>JSON/BSON 文档</td><td>内容管理、日志</td></tr>
+<tr><td>列族存储</td><td>Cassandra, HBase</td><td>宽表 (列可动态增加)</td><td>时序、IOT、推荐</td></tr>
+<tr><td>图数据库</td><td>Neo4j, ArangoDB</td><td>节点 + 边</td><td>社交关系、知识图谱</td></tr>
+<tr><td>搜索引擎</td><td>Elasticsearch</td><td>倒排索引</td><td>全文搜索、日志分析</td></tr>
+<tr><td>时序数据库</td><td>TimescaleDB, InfluxDB</td><td>时间戳 + 指标</td><td>监控、IOT</td></tr>
+</table>
+
+<h3>Redis 数据结构深度</h3>
+<pre><code>
+String:   GET/SET, 分布式锁 (SETNX + 过期), 计数器 (INCR)
+Hash:     HSET/HGET, 用户属性缓存（比 String 省内存）
+List:     LPUSH/RPOP, 消息队列, 最新 N 条
+Set:      SADD/SINTER, 共同关注、抽奖去重
+ZSet:     ZADD/ZRANGEBYSCORE, 排行榜（score = 分数）
+
+Redis 持久化：
+RDB (快照)：定期全量备份，文件小但可能丢失最近数据
+AOF (日志)：每条写命令追加，更安全但文件大
+混合模式 (Redis 4.0+)：RDB + AOF 增量</code></pre>
+<hr>
+
+<h2 id="ch11">第 11 章 · 数据库设计范式</h2>
+<table>
+<tr><th>范式</th><th>要求</th><th>解决的问题</th></tr>
+<tr><td>1NF</td><td>字段原子性，不重复</td><td>列中不能嵌套表</td></tr>
+<tr><td>2NF</td><td>满足 1NF，非主属性完全依赖主键</td><td>部分依赖（联合主键下，只依赖部分主键的列应拆出去）</td></tr>
+<tr><td>3NF</td><td>满足 2NF，消除传递依赖</td><td>非主键列不依赖其他非主键列</td></tr>
+<tr><td>BCNF</td><td>每个决定因素都是候选键</td><td>更严格的 3NF</td></tr>
+</table>
+
+<div class="card tip"><h4>范式的实际应用</h4><p>OLTP（在线事务处理）通常到 3NF/BCNF。但 OLAP（分析型）常常<strong>反范式化</strong>（冗余数据、宽表）以减少 JOIN，提升查询速度。设计是权衡，不是教条。</p></div>
+<hr>
+
+<h2 id="projects">项目路线图</h2>
+<div class="project-card"><h3>项目 1：SQL 练习平台 <span class="badge easy">入门</span></h3><p>用 Python + PostgreSQL 搭建一个 SQL 练习平台。加载经典数据集（employees、dvdrental），预置练习题（带答案验证），支持用户自定义查询并统计正确率。</p></div>
+<div class="project-card"><h3>项目 2：Mini Redis <span class="badge medium">进阶</span></h3><p>实现一个内存 KV 存储，支持 String/List/Hash/Set/ZSet，兼容 Redis 协议（RESP）。实现 RDB 快照持久化和过期键清理。</p></div>
+<div class="project-card"><h3>项目 3：Mini 关系数据库 <span class="badge hard">高级</span></h3><p>实现一个简易关系数据库：B+Tree 索引、简单 SQL 解析器、MVCC + WAL、Buffer Pool。这是理解数据库内核的终极方式。</p></div>
+
+<div style="background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent);margin-top:0;">数据库是后端工程师的基本功</h3>
+<p>不要满足于写 SQL。理解<strong>查询计划、索引原理、事务隔离</strong>是你区别于普通 CRUD 程序员的标志。</p>
+<p>推荐：<strong>《Database System Concepts》</strong> + <strong>《Designing Data-Intensive Applications》</strong> (DDIA)。</p>
+</div>
+
+</main></body></html>

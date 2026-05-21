@@ -1,0 +1,422 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Rust · 从零到精通</title>
+<style>:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#c9d1d9;--t2:#8b949e;--accent:#58a6ff;--a2:#f78166;--green:#3fb950;--yellow:#d2991d;--red:#f85149;--purple:#a371f7;--code-bg:#1c2128;--sw:280px}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;display:flex}#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:24px 16px;z-index:10}#sidebar h2{font-size:15px;color:var(--accent);margin-bottom:16px}#sidebar nav a{display:block;color:var(--t2);text-decoration:none;padding:4px 0;font-size:13px}#sidebar nav a:hover{color:var(--text)}#sidebar nav .pt{color:var(--a2);font-weight:700;font-size:13px;margin-top:18px;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}#main{margin-left:var(--sw);padding:48px 64px;max-width:960px;width:100%}h1{font-size:2.4em;margin-bottom:8px;color:#fff}h1 sub{font-size:.5em;color:var(--t2);display:block;margin-top:4px}h2{font-size:1.6em;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:56px;margin-bottom:20px}h3{font-size:1.2em;color:var(--green);margin-top:36px;margin-bottom:12px}h4{font-size:1em;color:var(--yellow);margin-top:24px;margin-bottom:8px}p{margin-bottom:14px}ul,ol{margin:0 0 14px 24px}li{margin-bottom:6px}strong{color:#fff}em{color:var(--yellow);font-style:normal}code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-size:.9em;font-family:"SF Mono","Fira Code",monospace;color:var(--a2)}pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:16px 20px;overflow-x:auto;margin-bottom:18px;font-size:.88em;white-space:pre-wrap}pre code{background:none;padding:0;color:var(--text);font-size:inherit}.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:16px}.card.warn{border-left:4px solid var(--yellow)}.card.tip{border-left:4px solid var(--green)}.card.danger{border-left:4px solid var(--red)}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-right:6px}.badge.easy{background:#1b3a22;color:var(--green)}.badge.medium{background:#3a2e0a;color:var(--yellow)}.badge.hard{background:#3a1a1a;color:var(--red)}.badge.expert{background:#2a1a3a;color:var(--purple)}.project-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px}.project-card h3{margin-top:0}table{width:100%;border-collapse:collapse;margin-bottom:18px}th,td{border:1px solid var(--border);padding:8px 12px;font-size:.9em}th{background:var(--surface);color:var(--accent)}hr{border:none;border-top:1px solid var(--border);margin:40px 0}@media(max-width:900px){#sidebar{display:none}#main{margin-left:0;padding:24px}}</style></head><body>
+<aside id="sidebar"><h2>Rust 修炼手册</h2><nav>
+<a href="#intro">0. 导言：Rust 的革命性</a>
+<div class="pt">第一部分 · 所有权</div>
+<a href="#ch01">1. 所有权、移动、拷贝</a>
+<a href="#ch02">2. 引用与借用</a>
+<a href="#ch03">3. 生命周期标注</a>
+<div class="pt">第二部分 · 类型系统</div>
+<a href="#ch04">4. 枚举与模式匹配</a>
+<a href="#ch05">5. 泛型与 Trait</a>
+<a href="#ch06">6. 错误处理</a>
+<a href="#ch07">7. 集合与迭代器</a>
+<div class="pt">第三部分 · 进阶</div>
+<a href="#ch08">8. 智能指针</a>
+<a href="#ch09">9. 并发编程</a>
+<a href="#ch10">10. Unsafe Rust</a>
+<a href="#ch11">11. 宏与元编程</a>
+<a href="#ch12">12. FFI 与 C 互操作</a>
+<a href="#ch13">13. async/.await 异步</a>
+<a href="#projects">项目路线图</a>
+</nav></aside>
+<main id="main">
+<h1 id="intro">Rust · 从零到精通<sub>零运行时开销的内存安全</sub></h1>
+<div class="card tip"><h4>Rust 解决了什么问题</h4><p>C/C++ 给你完全的控制力，但代价是内存安全 bug（use-after-free、double-free、buffer overflow——占所有安全漏洞的 ~70%）。Rust 通过<strong>所有权系统</strong>在<strong>编译期</strong>消灭这些 bug，同时保持<strong>零运行时开销</strong>（没有垃圾回收器）。</p><p>Rust 连续多年被评为「开发者最想使用的语言」。Linux 内核、Android、Windows 都已引入 Rust。</p></div>
+<hr>
+
+<h2 id="ch01">第 1 章 · 所有权、移动、拷贝</h2>
+<div class="card tip"><h4>所有权三原则</h4><ol><li>Rust 中每个<strong>值</strong>有且仅有一个<strong>所有者</strong></li><li>所有者离开作用域时，值被<strong>自动释放</strong> (drop)</li><li>赋值/传参/返回会<strong>转移所有权</strong> (move)，除非类型实现了 Copy</li></ol></div>
+
+<pre><code>
+<span class="kw">fn</span> <span class="fu">main</span>() {
+    <span class="kw">let</span> s1 = <span class="dt">String</span>::<span class="fu">from</span>(<span class="st">"hello"</span>);
+    <span class="kw">let</span> s2 = s1;            <span class="co">// s1 的所有权移动到 s2</span>
+    <span class="co">// println!("{}", s1);   // ❌ 编译错误！s1 已失效 (use of moved value)</span>
+    <span class="fu">println!</span>(<span class="st">"{}"</span>, s2);     <span class="co">// ✅</span>
+
+    <span class="kw">let</span> x = <span class="nu">42</span>;
+    <span class="kw">let</span> y = x;              <span class="co">// i32 实现了 Copy，x 仍然有效</span>
+    <span class="fu">println!</span>(<span class="st">"{} {}"</span>, x, y); <span class="co">// ✅ 两者都可用</span>
+}
+
+<span class="co">// Copy vs Clone：</span>
+<span class="co">// Copy: 隐式的、按位复制、廉价的 (i32, bool, char, &amp;T, [T; N])</span>
+<span class="co">// Clone: 显式的、可能昂贵的 (String, Vec, HashMap)</span>
+
+<span class="co">// 函数传参也会转移所有权：</span>
+<span class="kw">fn</span> <span class="fu">take</span>(s: <span class="dt">String</span>) { <span class="co">/* s 在这里拥有所有权 */</span> }
+<span class="kw">let</span> s = <span class="dt">String</span>::<span class="fu">from</span>(<span class="st">"hi"</span>);
+<span class="fu">take</span>(s);
+<span class="co">// println!("{}", s);  // ❌ s 已经被移走</span></code></pre>
+
+<div class="card warn"><h4>练习 1-1：为什么 String 不实现 Copy？</h4><p>如果 String 实现了 Copy，当 s2 = s1 时，两个变量都会在离开作用域时尝试释放同一块堆内存（double-free）。理解这个你就理解了 Rust 所有权的一半。</p></div>
+<hr>
+
+<h2 id="ch02">第 2 章 · 引用与借用</h2>
+<pre><code>
+<span class="co">// 引用 (&amp;) 允许在不转移所有权的情况下「借用」值</span>
+<span class="kw">fn</span> <span class="fu">print_len</span>(s: <span class="op">&amp;</span><span class="dt">String</span>) {  <span class="co">// 借用一个不可变引用</span>
+    <span class="fu">println!</span>(<span class="st">"len = {}"</span>, s.<span class="fu">len</span>());
+}  <span class="co">// 借用结束，s 不被释放</span>
+
+<span class="kw">let</span> s = <span class="dt">String</span>::<span class="fu">from</span>(<span class="st">"hello"</span>);
+<span class="fu">print_len</span>(<span class="op">&amp;</span>s);
+<span class="fu">println!</span>(<span class="st">"{}"</span>, s);  <span class="co">// ✅ s 仍然有效</span>
+
+<span class="co">// 可变引用 (&amp;mut)——借用规则是 Rust 的精华：</span>
+<span class="co">// 1. 在任意给定时间，要么只能有一个可变引用，要么只能有多个不可变引用</span>
+<span class="co">// 2. 引用必须总是有效的（没有悬垂指针）</span>
+
+<span class="kw">let</span> <span class="kw">mut</span> x = <span class="nu">5</span>;
+<span class="kw">let</span> r1 = <span class="op">&amp;</span><span class="kw">mut</span> x;
+<span class="co">// let r2 = &amp;mut x;    // ❌ 不能同时有两个可变引用</span>
+<span class="co">// let r3 = &amp;x;         // ❌ 也不能同时有不可变和可变引用</span>
+<span class="fu">println!</span>(<span class="st">"{}"</span>, r1);
+
+<span class="co">// 借用规则的核心价值：在编译期消灭数据竞争 (data race)</span></code></pre>
+<hr>
+
+<h2 id="ch03">第 3 章 · 生命周期标注</h2>
+<pre><code>
+<span class="co">// 生命周期 'a 标注了引用有效的范围</span>
+<span class="co">// 大多数情况下编译器可以推断（生命周期省略规则），但在某些场景必须显式标注</span>
+
+<span class="co">// 函数返回引用时必须标注生命周期</span>
+<span class="kw">fn</span> <span class="fu">longest</span><span class="op">&lt;</span><span class="st">'a</span><span class="op">&gt;</span>(x: <span class="op">&amp;</span><span class="st">'a</span> <span class="kw">str</span>, y: <span class="op">&amp;</span><span class="st">'a</span> <span class="kw">str</span>) <span class="op">-&gt;</span> <span class="op">&amp;</span><span class="st">'a</span> <span class="kw">str</span> {
+    <span class="kw">if</span> x.<span class="fu">len</span>() <span class="op">&gt;</span> y.<span class="fu">len</span>() { x } <span class="kw">else</span> { y }
+}
+<span class="co">// 'a 表示：返回的引用与两个参数中较短的那个活的一样长</span>
+
+<span class="co">// 结构体中的生命周期</span>
+<span class="kw">struct</span> <span class="dt">Excerpt</span><span class="op">&lt;</span><span class="st">'a</span><span class="op">&gt;</span> {
+    part: <span class="op">&amp;</span><span class="st">'a</span> <span class="kw">str</span>,  <span class="co">// 这个引用必须比 Excerpt 活得更久</span>
+}
+
+<span class="co">// 三条生命周期省略规则 (你不写编译器也遵循)：</span>
+<span class="co">// 1. 每个引用参数都有独立的生命周期</span>
+<span class="co">// 2. 如果只有一个输入生命周期，它被赋给所有输出生命周期</span>
+<span class="co">// 3. 如果有 &amp;self 或 &amp;mut self，它的生命周期被赋给所有输出</span></code></pre>
+<hr>
+
+<h2 id="ch04">第 4 章 · 枚举与模式匹配</h2>
+<pre><code>
+<span class="co">// Rust 的 enum = 代数数据类型 (Algebraic Data Type)</span>
+<span class="co">// 每个变体可以携带不同类型和数量的数据</span>
+
+<span class="kw">enum</span> <span class="dt">Message</span> {
+    Quit,                               <span class="co">// 无数据</span>
+    Move { x: <span class="dt">i32</span>, y: <span class="dt">i32</span> },          <span class="co">// 匿名结构体</span>
+    Write(<span class="dt">String</span>),                       <span class="co">// 元组</span>
+    ChangeColor(<span class="dt">u8</span>, <span class="dt">u8</span>, <span class="dt">u8</span>),          <span class="co">// 三个值</span>
+}
+
+<span class="co">// 模式匹配 + 穷尽检查 (编译器会检查你是否处理了所有变体)</span>
+<span class="kw">match</span> msg {
+    Message::Quit <span class="op">=&gt;</span> <span class="fu">println!</span>(<span class="st">"Quit"</span>),
+    Message::Write(text) <span class="kw">if</span> <span class="op">!</span>text.<span class="fu">is_empty</span>() <span class="op">=&gt;</span>  <span class="co">// match guard</span>
+        <span class="fu">println!</span>(<span class="st">"Write: {}"</span>, text),
+    Message::Move { x, y } <span class="op">=&gt;</span> <span class="fu">println!</span>(<span class="st">"Move to ({}, {})"</span>, x, y),
+    _ <span class="op">=&gt;</span> <span class="fu">println!</span>(<span class="st">"Other"</span>),  <span class="co">// catch-all</span>
+}
+
+<span class="co">// Option&lt;T&gt; —— Rust 没有 null</span>
+<span class="kw">enum</span> <span class="dt">Option</span><span class="op">&lt;</span>T<span class="op">&gt;</span> { <span class="dt">None</span>, <span class="dt">Some</span>(T) }
+
+<span class="kw">fn</span> <span class="fu">divide</span>(a: <span class="dt">f64</span>, b: <span class="dt">f64</span>) <span class="op">-&gt;</span> <span class="dt">Option</span><span class="op">&lt;</span><span class="dt">f64</span><span class="op">&gt;</span> {
+    <span class="kw">if</span> b <span class="op">==</span> <span class="nu">0.0</span> { <span class="dt">None</span> } <span class="kw">else</span> { <span class="dt">Some</span>(a <span class="op">/</span> b) }
+}
+
+<span class="co">// Result&lt;T, E&gt; —— 用类型表达「可能失败」</span>
+<span class="kw">enum</span> <span class="dt">Result</span><span class="op">&lt;</span>T, E<span class="op">&gt;</span> { <span class="dt">Ok</span>(T), <span class="dt">Err</span>(E) }</code></pre>
+<hr>
+
+<h2 id="ch05">第 5 章 · 泛型与 Trait</h2>
+<pre><code>
+<span class="co">// 泛型：零成本抽象。编译器为每个使用的具体类型生成专门的代码 (monomorphization)</span>
+<span class="kw">fn</span> <span class="fu">largest</span><span class="op">&lt;</span>T: <span class="dt">PartialOrd</span><span class="op">&gt;</span>(list: <span class="op">&amp;</span>[T]) <span class="op">-&gt;</span> <span class="op">&amp;</span>T {
+    <span class="kw">let</span> <span class="kw">mut</span> largest = <span class="op">&amp;</span>list[<span class="nu">0</span>];
+    <span class="kw">for</span> item <span class="kw">in</span> list { <span class="kw">if</span> item <span class="op">&gt;</span> largest { largest = item; } }
+    largest
+}
+
+<span class="co">// Trait = 定义共享行为 (类似 Go 的 interface / Haskell 的 typeclass)</span>
+<span class="kw">pub</span> <span class="kw">trait</span> <span class="dt">Summary</span> {
+    <span class="kw">fn</span> <span class="fu">summarize</span>(<span class="op">&amp;</span><span class="kw">self</span>) <span class="op">-&gt;</span> <span class="dt">String</span>;
+    <span class="kw">fn</span> <span class="fu">default_summary</span>(<span class="op">&amp;</span><span class="kw">self</span>) <span class="op">-&gt;</span> <span class="dt">String</span> {  <span class="co">// 默认实现</span>
+        <span class="dt">String</span>::<span class="fu">from</span>(<span class="st">"(Read more...)"</span>)
+    }
+}
+
+<span class="co">// 为类型实现 Trait</span>
+<span class="kw">impl</span> <span class="dt">Summary</span> <span class="kw">for</span> <span class="dt">Article</span> {
+    <span class="kw">fn</span> <span class="fu">summarize</span>(<span class="op">&amp;</span><span class="kw">self</span>) <span class="op">-&gt;</span> <span class="dt">String</span> {
+        <span class="kw">format!</span>(<span class="st">"{} by {}"</span>, <span class="kw">self</span>.title, <span class="kw">self</span>.author)
+    }
+}
+
+<span class="co">// Trait Bound 的两种写法</span>
+<span class="kw">fn</span> <span class="fu">notify</span>(item: <span class="op">&amp;</span><span class="kw">impl</span> <span class="dt">Summary</span>) { }           <span class="co">// 语法糖</span>
+<span class="kw">fn</span> <span class="fu">notify</span><span class="op">&lt;</span>T: <span class="dt">Summary</span><span class="op">&gt;</span>(item: <span class="op">&amp;</span>T) { }           <span class="co">// 等价写法</span>
+<span class="kw">fn</span> <span class="fu">notify</span><span class="op">&lt;</span>T<span class="op">&gt;</span>(item: <span class="op">&amp;</span>T) <span class="kw">where</span> T: <span class="dt">Summary</span> { }  <span class="co">// where 子句</span></code></pre>
+<hr>
+
+<h2 id="ch06">第 6 章 · 错误处理</h2>
+<pre><code>
+<span class="co">// Rust 没有异常。错误分为两类：</span>
+<span class="co">// - 不可恢复: panic!()  →  程序终止 (类似 abort)</span>
+<span class="co">// - 可恢复:   Result&lt;T, E&gt;  →  调用者必须处理</span>
+
+<span class="kw">use</span> std::fs::File;
+<span class="kw">use</span> std::io::{self, Read};
+
+<span class="kw">fn</span> <span class="fu">read_file</span>(path: <span class="op">&amp;</span><span class="kw">str</span>) <span class="op">-&gt;</span> <span class="dt">Result</span><span class="op">&lt;</span><span class="dt">String</span>, io::<span class="dt">Error</span><span class="op">&gt;</span> {
+    <span class="kw">let</span> <span class="kw">mut</span> file = File::<span class="fu">open</span>(path)<span class="op">?</span>;  <span class="co">// ? 操作符：是 Err 就提前返回</span>
+    <span class="kw">let</span> <span class="kw">mut</span> content = <span class="dt">String</span>::<span class="fu">new</span>();
+    file.<span class="fu">read_to_string</span>(<span class="op">&amp;</span><span class="kw">mut</span> content)<span class="op">?</span>;
+    <span class="dt">Ok</span>(content)
+}
+
+<span class="co">// ? 操作符的本质：</span>
+<span class="co">// let val = expr?;  等价于：</span>
+<span class="co">// let val = match expr {</span>
+<span class="co">//     Ok(v) =&gt; v,</span>
+<span class="co">//     Err(e) =&gt; return Err(e.into()),  // 自动类型转换</span>
+<span class="co">// };</span>
+
+<span class="co">// thiserror: 简洁地定义自定义错误类型</span>
+<span class="kw">use</span> thiserror::Error;
+<span class="kw">#[derive(Error, Debug)]</span>
+<span class="kw">pub</span> <span class="kw">enum</span> <span class="dt">AppError</span> {
+    <span class="kw">#[error("not found: {0}")]</span>
+    <span class="dt">NotFound</span>(<span class="dt">String</span>),
+    <span class="kw">#[error(transparent)]</span>
+    <span class="dt">Io</span>(<span class="kw">#[from]</span> io::<span class="dt">Error</span>),
+}</code></pre>
+<hr>
+
+<h2 id="ch07">第 7 章 · 集合与迭代器</h2>
+<pre><code>
+<span class="co">// Vec&lt;T&gt;: 堆分配的动态数组</span>
+<span class="kw">let</span> <span class="kw">mut</span> v: <span class="dt">Vec</span><span class="op">&lt;</span><span class="dt">i32</span><span class="op">&gt;</span> = <span class="dt">Vec</span>::<span class="fu">new</span>();
+v.<span class="fu">push</span>(<span class="nu">1</span>);
+<span class="kw">let</span> v = <span class="dt">vec!</span>[<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>];  <span class="co">// 宏语法</span>
+
+<span class="co">// HashMap: 与大多数语言类似，但 .get() 返回 Option&lt;&amp;V&gt;</span>
+<span class="kw">use</span> std::collections::HashMap;
+<span class="kw">let</span> <span class="kw">mut</span> map = HashMap::<span class="fu">new</span>();
+map.<span class="fu">insert</span>(<span class="st">"key"</span>, <span class="nu">42</span>);
+<span class="kw">if</span> <span class="kw">let</span> <span class="dt">Some</span>(val) = map.<span class="fu">get</span>(<span class="st">"key"</span>) { ... }
+<span class="co">// or_insert: 存在返回 &amp;mut V，不存在插入默认值并返回 &amp;mut V</span>
+<span class="op">*</span>map.<span class="fu">entry</span>(<span class="st">"counter"</span>).<span class="fu">or_insert</span>(<span class="nu">0</span>) <span class="op">+=</span> <span class="nu">1</span>;
+
+<span class="co">// 迭代器 —— 零成本的函数式编程</span>
+<span class="kw">let</span> sum: <span class="dt">i32</span> = v.<span class="fu">iter</span>()             <span class="co">// 不可变引用迭代</span>
+    .<span class="fu">filter</span>(<span class="op">|</span>x<span class="op">|</span> <span class="op">*</span><span class="op">*</span>x <span class="op">%</span> <span class="nu">2</span> <span class="op">==</span> <span class="nu">0</span>)     <span class="co">// 过滤偶数</span>
+    .<span class="fu">map</span>(<span class="op">|</span>x<span class="op">|</span> x <span class="op">*</span> <span class="nu">2</span>)            <span class="co">// 翻倍</span>
+    .<span class="fu">sum</span>();                   <span class="co">// 求和</span>
+<span class="co">// 迭代器适配器是惰性的，只有消费器 (sum/collect/find) 才执行</span>
+
+<span class="co">// 三种迭代方式：</span>
+<span class="co">// v.iter()      → &amp;T (不可变引用，不消费原集合)</span>
+<span class="co">// v.iter_mut()  → &amp;mut T (可变引用)</span>
+<span class="co">// v.into_iter() → T (获取所有权，消费原集合)</span></code></pre>
+<hr>
+
+<h2 id="ch08">第 8 章 · 智能指针</h2>
+<pre><code>
+<span class="co">// Box&lt;T&gt;: 堆分配，最简单的智能指针 (拥有所有权)</span>
+<span class="kw">let</span> b = <span class="dt">Box</span>::<span class="fu">new</span>(<span class="nu">5</span>);  <span class="co">// 5 分配在堆上</span>
+<span class="co">// 用途：</span>
+<span class="co">// 1. 当值的大小在编译期未知时 (如递归类型)</span>
+<span class="co">// 2. 转移大量数据的所有权但不拷贝 (move 的是指针)</span>
+<span class="co">// 3. 拥有实现了某个 trait 的值 (Box&lt;dyn Trait&gt;)</span>
+
+<span class="co">// Rc&lt;T&gt;: 引用计数 (Reference Counting) — 非线程安全</span>
+<span class="kw">use</span> std::rc::Rc;
+<span class="kw">let</span> a = <span class="dt">Rc</span>::<span class="fu">new</span>(<span class="dt">String</span>::<span class="fu">from</span>(<span class="st">"shared"</span>));
+<span class="kw">let</span> b = Rc::<span class="fu">clone</span>(<span class="op">&amp;</span>a);  <span class="co">// 引用计数 +1, 数据不复制</span>
+<span class="kw">let</span> c = Rc::<span class="fu">clone</span>(<span class="op">&amp;</span>a);  <span class="co">// refcount = 3</span>
+
+<span class="co">// Arc&lt;T&gt;: Rc 的线程安全版本 (Atomic Reference Counting)</span>
+<span class="kw">use</span> std::sync::Arc;
+<span class="kw">let</span> a = <span class="dt">Arc</span>::<span class="fu">new</span>(<span class="dt">String</span>::<span class="fu">from</span>(<span class="st">"shared"</span>));
+
+<span class="co">// RefCell&lt;T&gt;: 内部可变性 (运行时检查借用规则)</span>
+<span class="co">// 与 Rc 组合 (Rc&lt;RefCell&lt;T&gt;&gt;) 实现共享可变数据</span>
+<span class="kw">use</span> std::cell::RefCell;
+<span class="kw">let</span> data = <span class="dt">Rc</span>::<span class="fu">new</span>(<span class="dt">RefCell</span>::<span class="fu">new</span>(<span class="nu">42</span>));
+<span class="op">*</span>data.<span class="fu">borrow_mut</span>() = <span class="nu">100</span>;  <span class="co">// 运行时检查：同时只能有一个 &amp;mut</span></code></pre>
+
+<h3>Deref 强制转换 (Deref Coercion)</h3>
+<pre><code>
+<span class="co">// String 实现了 Deref&lt;Target=str&gt;，所以 &amp;String 可以用在任何需要 &amp;str 的地方</span>
+<span class="kw">fn</span> <span class="fu">greet</span>(name: <span class="op">&amp;</span><span class="kw">str</span>) { <span class="fu">println!</span>(<span class="st">"Hello, {}"</span>, name); }
+<span class="kw">let</span> s = <span class="dt">String</span>::<span class="fu">from</span>(<span class="st">"Alice"</span>);
+<span class="fu">greet</span>(<span class="op">&amp;</span>s);  <span class="co">// ✅ &amp;String 自动转换为 &amp;str (deref coercion)</span></code></pre>
+<hr>
+
+<h2 id="ch09">第 9 章 · 并发编程</h2>
+<pre><code>
+<span class="co">// std::thread: 创建线程</span>
+<span class="kw">let</span> handle = std::thread::<span class="fu">spawn</span>(<span class="op">||</span> {
+    <span class="fu">println!</span>(<span class="st">"Hello from thread"</span>);
+});
+handle.<span class="fu">join</span>().<span class="fu">unwrap</span>();
+
+<span class="co">// move 闭包：转移所有权到线程闭包</span>
+<span class="kw">let</span> data = <span class="dt">vec!</span>[<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>];
+<span class="kw">let</span> h = std::thread::<span class="fu">spawn</span>(<span class="kw">move</span> <span class="op">||</span> {
+    <span class="fu">println!</span>(<span class="st">"{:?}"</span>, data);  <span class="co">// data 所有权移到线程</span>
+});
+
+<span class="co">// mpsc: 多生产者单消费者 channel</span>
+<span class="kw">use</span> std::sync::mpsc;
+<span class="kw">let</span> (tx, rx) = mpsc::<span class="fu">channel</span>();
+<span class="kw">let</span> tx2 = tx.<span class="fu">clone</span>();
+std::thread::<span class="fu">spawn</span>(<span class="kw">move</span> <span class="op">||</span> { tx.<span class="fu">send</span>(<span class="st">"Msg 1"</span>).<span class="fu">unwrap</span>(); });
+std::thread::<span class="fu">spawn</span>(<span class="kw">move</span> <span class="op">||</span> { tx2.<span class="fu">send</span>(<span class="st">"Msg 2"</span>).<span class="fu">unwrap</span>(); });
+<span class="kw">for</span> msg <span class="kw">in</span> rx { <span class="fu">println!</span>(<span class="st">"{}"</span>, msg); }
+
+<span class="co">// Mutex&lt;T&gt; + Arc: 共享可变状态的正确方式</span>
+<span class="kw">let</span> counter = <span class="dt">Arc</span>::<span class="fu">new</span>(<span class="dt">Mutex</span>::<span class="fu">new</span>(<span class="nu">0</span>));
+<span class="kw">let</span> <span class="kw">mut</span> handles = <span class="dt">vec!</span>[];
+<span class="kw">for</span> _ <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">10</span> {
+    <span class="kw">let</span> counter = Arc::<span class="fu">clone</span>(<span class="op">&amp;</span>counter);
+    handles.<span class="fu">push</span>(std::thread::<span class="fu">spawn</span>(<span class="kw">move</span> <span class="op">||</span> {
+        <span class="kw">let</span> <span class="kw">mut</span> num = counter.<span class="fu">lock</span>().<span class="fu">unwrap</span>();
+        <span class="op">*</span>num <span class="op">+=</span> <span class="nu">1</span>;
+    }));
+}</code></pre>
+
+<div class="card tip"><h4>Send 和 Sync —— Rust 的线程安全由类型系统保证</h4>
+<ul>
+<li><strong>Send</strong>：类型可以安全地<strong>转移所有权</strong>到另一个线程。大多数类型都是 Send。</li>
+<li><strong>Sync</strong>：类型可以安全地在<strong>多个线程间共享引用</strong>。&amp;T 必须是 Send 的。</li>
+<li>Rc&lt;T&gt; 不是 Send (引用计数非原子) → Arc&lt;T&gt; 才是。</li>
+<li>RefCell&lt;T&gt; 不是 Sync (借用检查非线程安全) → Mutex&lt;T&gt;/RwLock&lt;T&gt; 才是。</li>
+<li>如果你写了一个非线程安全的类型，<strong>编译器会阻止你把它传到另一个线程</strong>。</li>
+</ul>
+</div>
+<hr>
+
+<h2 id="ch10">第 10 章 · Unsafe Rust</h2>
+<pre><code>
+<span class="co">// unsafe 不是「关闭借用检查」，而是让你做编译器无法验证的 5 件事：</span>
+<span class="co">// 1. 解引用裸指针 (*const T, *mut T)</span>
+<span class="co">// 2. 调用 unsafe 函数 (包括 FFI)</span>
+<span class="co">// 3. 访问/修改可变静态变量</span>
+<span class="co">// 4. 实现 unsafe trait</span>
+<span class="co">// 5. 访问 union 的字段</span>
+
+<span class="kw">unsafe</span> {
+    <span class="kw">let</span> ptr: <span class="op">*</span><span class="kw">const</span> <span class="dt">i32</span> = <span class="op">&amp;</span>x <span class="kw">as</span> <span class="op">*</span><span class="kw">const</span> <span class="dt">i32</span>;
+    <span class="fu">println!</span>(<span class="st">"{}"</span>, <span class="op">*</span>ptr);  <span class="co">// 裸指针解引用必须在 unsafe 中</span>
+}
+
+<span class="co">// FFI: 调用 C 函数 (都在 unsafe 中)</span>
+<span class="kw">extern</span> <span class="st">"C"</span> {
+    <span class="kw">fn</span> <span class="fu">abs</span>(input: <span class="dt">i32</span>) <span class="op">-&gt;</span> <span class="dt">i32</span>;
+}
+<span class="kw">let</span> x = <span class="kw">unsafe</span> { <span class="fu">abs</span>(<span class="op">-</span><span class="nu">3</span>) };
+
+<span class="co">// 原则：unsafe 应该封装在安全的抽象后面。</span>
+<span class="co">// 写 unsafe 代码时，你有责任保证内存安全。——这是「不安全」的来源。</span></code></pre>
+<hr>
+
+<h2 id="ch11">第 11 章 · 宏与元编程</h2>
+<pre><code>
+<span class="co">// 声明宏 (Declarative Macro): 基于模式匹配的代码生成</span>
+<span class="kw">macro_rules!</span> vec_of_strings {
+    ( $( <span class="op">$</span>x:<span class="kw">expr</span> ),<span class="op">*</span> ) <span class="op">=&gt;</span> {
+        {
+            <span class="kw">let</span> <span class="kw">mut</span> temp_vec = <span class="dt">Vec</span>::<span class="fu">new</span>();
+            $(
+                temp_vec.<span class="fu">push</span>(<span class="kw">format!</span>(<span class="st">"{}"</span>, <span class="op">$</span>x));
+            )<span class="op">*</span>
+            temp_vec
+        }
+    };
+}
+<span class="kw">let</span> v = <span class="dt">vec_of_strings!</span>[<span class="nu">1</span>, <span class="st">"hello"</span>, <span class="nu">3.14</span>];
+<span class="co">// v = vec!["1".to_string(), "hello".to_string(), "3.14".to_string()]</span>
+
+<span class="co">// 过程宏 (Procedural Macro): 更强大，但需要单独的 proc-macro crate</span>
+<span class="co">// 1. #[derive(...)] 宏: 自动实现 trait</span>
+<span class="kw">#[derive(Debug, Clone, Serialize, Deserialize)]</span>
+<span class="kw">struct</span> <span class="dt">User</span> { ... }
+
+<span class="co">// 2. 属性宏: #[route(GET, "/")]</span>
+<span class="co">// 3. 函数宏: sql!("SELECT * FROM ...")</span>
+<span class="co">// 这些在编译期执行，可以接收 TokenStream、做任意转换、返回新 TokenStream。</span></code></pre>
+<hr>
+
+<h2 id="ch12">第 12 章 · FFI 与 C 互操作</h2>
+<pre><code>
+<span class="co">// 从 Rust 调用 C</span>
+<span class="kw">extern</span> <span class="st">"C"</span> {
+    <span class="kw">fn</span> <span class="fu">printf</span>(fmt: <span class="op">*</span><span class="kw">const</span> <span class="dt">c_char</span>, ...) <span class="op">-&gt;</span> <span class="dt">c_int</span>;
+}
+
+<span class="kw">unsafe</span> {
+    <span class="fu">printf</span>(<span class="st">b"Hello, %s</span><span class="se">\0</span><span class="st">"</span>.<span class="fu">as_ptr</span>() <span class="kw">as</span> <span class="op">*</span><span class="kw">const</span> <span class="dt">c_char</span>, b<span class="st">"World</span><span class="se">\0</span><span class="st">"</span>.<span class="fu">as_ptr</span>());
+}
+
+<span class="co">// 暴露 Rust 函数给 C 调用</span>
+<span class="kw">#[no_mangle]</span>  <span class="co">// 不要修改函数名 (禁用 name mangling)</span>
+<span class="kw">pub</span> <span class="kw">extern</span> <span class="st">"C"</span> <span class="kw">fn</span> <span class="fu">rust_add</span>(a: <span class="dt">i32</span>, b: <span class="dt">i32</span>) <span class="op">-&gt;</span> <span class="dt">i32</span> {
+    a <span class="op">+</span> b
+}
+<span class="co">// 编译为 .so/.dylib 或 .dll 后，C 代码可以直接调用 rust_add</span>
+
+<span class="co">// 编译为 C 库:</span>
+<span class="co"># Cargo.toml</span>
+<span class="co">[lib]</span>
+<span class="co">crate-type = ["cdylib"]</span>
+
+<span class="co">// pyo3: 用 Rust 写 Python 扩展 (非常成熟的生态)</span>
+<span class="co">// #[pyfunction] fn add(a: i64, b: i64) -&gt; i64 { a + b }</span></code></pre>
+<hr>
+
+<h2 id="ch13">第 13 章 · async/.await 异步</h2>
+<pre><code>
+<span class="co">// async fn 返回一个 Future (一个状态机)</span>
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fu">fetch_url</span>(url: <span class="op">&amp;</span><span class="kw">str</span>) <span class="op">-&gt;</span> <span class="dt">Result</span><span class="op">&lt;</span><span class="dt">String</span>, reqwest::<span class="dt">Error</span><span class="op">&gt;</span> {
+    <span class="kw">let</span> body = reqwest::<span class="fu">get</span>(url).<span class="kw">await</span><span class="op">?</span>.<span class="fu">text</span>().<span class="kw">await</span><span class="op">?</span>;
+    <span class="dt">Ok</span>(body)
+}
+
+<span class="co">// 需要一个 runtime 来驱动 Future 执行 (tokio 是最流行的)</span>
+<span class="kw">#[tokio::main]</span>
+<span class="kw">async</span> <span class="kw">fn</span> <span class="fu">main</span>() {
+    <span class="kw">let</span> (r1, r2) = tokio::<span class="fu">join!</span>(
+        <span class="fu">fetch_url</span>(<span class="st">"https://a.com"</span>),
+        <span class="fu">fetch_url</span>(<span class="st">"https://b.com"</span>),
+    );
+}
+
+<span class="co">// async 的核心概念：</span>
+<span class="co">// 1. Future 是惰性的：不 poll 就不执行</span>
+<span class="co">// 2. .await = 交出控制权给 runtime，直到 ready</span>
+<span class="co">// 3. Runtime (tokio) = 事件循环 + 线程池 + I/O 多路复用</span>
+<span class="co">// 4. async 函数编译为状态机 (enum)，每个 .await 点 = 状态变体</span>
+<span class="co">// 5. 零成本：不分配堆内存 (除非显式 Box::pin)</span>
+
+<span class="co">// Tokio 核心组件：</span>
+<span class="co">// - tokio::spawn: 在 runtime 上启动一个 task</span>
+<span class="co">// - tokio::select!: 同时等待多个 Future</span>
+<span class="co">// - tokio::sync::mpsc: 异步 channel</span>
+<span class="co">// - tokio::sync::Mutex: 异步互斥锁 (持有期间可以 .await)</span></code></pre>
+<hr>
+
+<h2 id="projects">项目路线图</h2>
+<div class="project-card"><h3>项目 1：grep 克隆 (minigrep) <span class="badge easy">入门</span></h3><p>实现命令行文本搜索工具：接受查询词 + 文件名，输出匹配行。支持大小写敏感/不敏感、正则表达式。用 Rust Book 第 12 章引导。</p></div>
+<div class="project-card"><h3>项目 2：多线程 Web Server <span class="badge medium">进阶</span></h3><p>从零实现 (不用框架)：TCP 监听 → HTTP 解析 → 线程池处理 → 返回响应。支持静态文件、简单路由。压测 QPS。</p></div>
+<div class="project-card"><h3>项目 3：Redis 兼容存储 <span class="badge medium">进阶</span></h3><p>实现 Redis RESP 协议解析 + 内存数据结构。支持 String/List/Hash/Set + 过期 + 持久化 (AOF)。用 tokio 实现异步网络层。</p></div>
+<div class="project-card"><h3>项目 4：简易数据库引擎 <span class="badge hard">高级</span></h3><p>B+Tree 索引 + Buffer Pool + 简单 SQL 解析 + MVCC。表支持 CREATE/INSERT/SELECT。理解数据库内核。</p></div>
+<div class="project-card"><h3>项目 5：Python 扩展库 <span class="badge expert">专家</span></h3><p>用 PyO3 把 Rust 实现的 JSON 解析器/加密库暴露给 Python。对比纯 Python 版本的性能差异 (通常 10-100x)。</p></div>
+
+<div style="background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent);margin-top:0;">Rust 的学习曲线很陡，但回报巨大</h3>
+<p>前几个月你会和编译器打架。但一旦你理解了所有权系统，你会发现在其他语言中你也在潜意识地思考同样的问题——只是 Rust 让编译器替你检查了。<br>推荐：<strong>"The Rust Book"</strong> (官方免费)、<strong>"Rustlings"</strong> (小练习)、<strong>"Rust for Rustaceans"</strong> (进阶)。</p></div>
+</main></body></html>

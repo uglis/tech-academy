@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Infra 基础架构 · 从零到精通</title>
+<style>:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#c9d1d9;--t2:#8b949e;--accent:#58a6ff;--a2:#f78166;--green:#3fb950;--yellow:#d2991d;--red:#f85149;--purple:#a371f7;--code-bg:#1c2128;--sw:280px}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;display:flex}#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:24px 16px;z-index:10}#sidebar h2{font-size:15px;color:var(--accent);margin-bottom:16px}#sidebar nav a{display:block;color:var(--t2);text-decoration:none;padding:4px 0;font-size:13px}#sidebar nav a:hover{color:var(--text)}#sidebar nav .pt{color:var(--a2);font-weight:700;font-size:13px;margin-top:18px;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}#main{margin-left:var(--sw);padding:48px 64px;max-width:960px;width:100%}h1{font-size:2.4em;margin-bottom:8px;color:#fff}h1 sub{font-size:.5em;color:var(--t2);display:block;margin-top:4px}h2{font-size:1.6em;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:56px;margin-bottom:20px}h3{font-size:1.2em;color:var(--green);margin-top:36px;margin-bottom:12px}h4{font-size:1em;color:var(--yellow);margin-top:24px;margin-bottom:8px}p{margin-bottom:14px}ul,ol{margin:0 0 14px 24px}li{margin-bottom:6px}strong{color:#fff}em{color:var(--yellow);font-style:normal}code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-size:.9em;font-family:"SF Mono","Fira Code",monospace;color:var(--a2)}pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:16px 20px;overflow-x:auto;margin-bottom:18px;font-size:.88em;white-space:pre-wrap}pre code{background:none;padding:0;color:var(--text);font-size:inherit}.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:16px}.card.warn{border-left:4px solid var(--yellow)}.card.tip{border-left:4px solid var(--green)}.card.danger{border-left:4px solid var(--red)}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-right:6px}.badge.easy{background:#1b3a22;color:var(--green)}.badge.medium{background:#3a2e0a;color:var(--yellow)}.badge.hard{background:#3a1a1a;color:var(--red)}.badge.expert{background:#2a1a3a;color:var(--purple)}.project-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px}.project-card h3{margin-top:0}table{width:100%;border-collapse:collapse;margin-bottom:18px}th,td{border:1px solid var(--border);padding:8px 12px;font-size:.9em}th{background:var(--surface);color:var(--accent)}hr{border:none;border-top:1px solid var(--border);margin:40px 0}@media(max-width:900px){#sidebar{display:none}#main{margin-left:0;padding:24px}}</style></head><body>
+<aside id="sidebar"><h2>Infra 修炼手册</h2><nav>
+<a href="#intro">0. 导言：Infra 工程师的职责边界</a>
+<div class="pt">第一部分 · 基础</div>
+<a href="#ch01">1. Linux 系统管理</a><a href="#ch02">2. 网络底层与调试</a><a href="#ch03">3. 脚本自动化</a>
+<div class="pt">第二部分 · 容器与编排</div>
+<a href="#ch04">4. 容器原理与 Docker</a><a href="#ch05">5. Kubernetes 深度</a><a href="#ch06">6. 服务网格 Istio</a>
+<div class="pt">第三部分 · 可观测性与运维</div>
+<a href="#ch07">7. 监控体系 Prometheus</a><a href="#ch08">8. 日志与链路追踪</a><a href="#ch09">9. CI/CD 流水线</a>
+<div class="pt">第四部分 · 架构与安全</div>
+<a href="#ch10">10. IaC 基础设施即代码</a><a href="#ch11">11. 灾备与高可用</a><a href="#ch12">12. 安全加固与成本优化</a>
+<a href="#projects">项目路线图</a></nav></aside>
+<main id="main">
+<h1 id="intro">Infra 基础架构 · 从零到精通<sub>SRE / DevOps / Platform Engineering 的完整能力图谱</sub></h1>
+<div class="card tip"><h4>Infra 工程师到底是什么</h4><p>Infra = 基础设施 + 平台工程 + 运维可靠性。你有三个名字：<strong>SRE</strong>（负责可靠性）、<strong>DevOps</strong>（负责交付效率）、<strong>Platform Engineer</strong>（负责内部平台）。核心信念：<strong>一切皆代码、一切皆可自动化、一切皆可观测</strong>。</p></div>
+<h2>Infra 能力矩阵</h2><table>
+<tr><th>领域</th><th>工具链</th><th>关键词</th></tr>
+<tr><td>系统管理</td><td>Linux, systemd, cgroups, namespace</td><td>内核调优、进程管理</td></tr>
+<tr><td>网络</td><td>TCP/IP, DNS, L4/L7 代理, CNI</td><td>包转发、服务发现</td></tr>
+<tr><td>容器编排</td><td>Docker, Kubernetes, Helm</td><td>Pod, Deployment, Operator</td></tr>
+<tr><td>IaC</td><td>Terraform, Pulumi, Ansible</td><td>声明式基础设施</td></tr>
+<tr><td>CI/CD</td><td>GitHub Actions, ArgoCD, Jenkins</td><td>GitOps, 渐进式交付</td></tr>
+<tr><td>监控</td><td>Prometheus, Grafana, AlertManager</td><td>RED/USE 方法论</td></tr>
+<tr><td>日志/Tracing</td><td>Loki, ELK, Jaeger, OpenTelemetry</td><td>可观测性三大支柱</td></tr>
+</table>
+<hr>
+
+<h2 id="ch01">第 1 章 · Linux 系统管理</h2>
+<h3>1.1 必须掌握的内核参数</h3>
+<pre><code><span class="co"># 文件描述符上限 (每个进程)</span>
+ulimit -n <span class="nu">65535</span>
+<span class="co"># 系统级别</span>
+sysctl fs.file-max=<span class="nu">2097152</span>
+
+<span class="co"># TCP 调优 (高并发服务必调)</span>
+sysctl -w net.core.somaxconn=<span class="nu">65535</span>          <span class="co"># listen backlog</span>
+sysctl -w net.ipv4.tcp_max_syn_backlog=<span class="nu">8192</span>
+sysctl -w net.ipv4.tcp_tw_reuse=<span class="nu">1</span>           <span class="co"># TIME_WAIT 复用</span>
+sysctl -w net.ipv4.ip_local_port_range=<span class="st">"1024 65535"</span>
+
+<span class="co"># 虚拟内存 (减少 swap 倾向)</span>
+sysctl -w vm.swappiness=<span class="nu">1</span>
+sysctl -w vm.dirty_ratio=<span class="nu">10</span>                 <span class="co"># 脏页占比上限</span></code></pre>
+
+<h3>1.2 性能诊断工具箱</h3>
+<pre><code>CPU:    top, htop, mpstat -P ALL <span class="nu">1</span>,   perf top
+内存:   free -h, vmstat <span class="nu">1</span>,        smem -rs
+I/O:    iostat -x <span class="nu">1</span>,            iotop,        blktrace
+网络:   ss -tlnp,                nstat,        iftop
+系统调用: strace -c -p PID,       ltrace
+追踪:   bpftrace,                eBPF 程序</code></pre>
+
+<h3>1.3 systemd 核心操作</h3>
+<pre><code><span class="co"># 编写 Unit 文件 /etc/systemd/system/myapp.service</span>
+[Unit]
+Description=My Application
+After=network.target
+
+[Service]
+Type=simple
+User=app
+WorkingDirectory=/opt/myapp
+ExecStart=/opt/myapp/bin/server
+Restart=on-failure
+RestartSec=<span class="nu">5</span>s
+LimitNOFILE=<span class="nu">65535</span>
+Environment=<span class="st">"DATABASE_URL=postgres://..."</span>
+
+[Install]
+WantedBy=multi-user.target
+
+<span class="co"># 操作</span>
+systemctl daemon-reload
+systemctl start myapp
+systemctl enable myapp            <span class="co"># 开机自启</span>
+journalctl -u myapp -f            <span class="co"># 实时日志</span></code></pre>
+<div class="card warn"><h4>练习 1-1</h4><p>写一个 systemd service 文件，部署一个简单的 HTTP 服务。配置 CPU/memory cgroup 限制。用 <code>systemd-cgtop</code> 确认限制生效。</p></div>
+<hr>
+
+<h2 id="ch02">第 2 章 · 网络底层与调试</h2>
+<h3>2.1 Linux 网络栈路径</h3>
+<pre><code>
+收包路径：
+网卡 → 硬中断 → NAPI polling (软中断) → netif_receive_skb
+→ tc ingress (流量控制) → 协议栈 (IP → TCP/UDP) → socket 缓冲区 → 用户态
+
+发包路径：
+用户态 → socket 缓冲区 → TCP/IP 协议栈 → tc egress → 网卡驱动 → 网卡
+
+关键瓶颈点：
+- 中断亲和性 (smp_affinity)：把网卡中断绑定到特定 CPU 核
+- RPS/RFS：软件层面分散收包处理到多核
+- socket buffer 大小 (SO_RCVBUF/SO_SNDBUF)
+- TSO/GRO：硬件分片/聚合卸载</code></pre>
+
+<h3>2.2 tcpdump 高级用法</h3>
+<pre><code><span class="co"># 精准抓包</span>
+tcpdump -i eth0 <span class="st">'tcp port 443 and (tcp[((tcp[12:1] &amp; 0xf0) &gt;&gt; 2):4] = 0x47455420)'</span>
+<span class="co"># 只看 GET 请求 (HTTP method = GET = 0x47455420)</span>
+
+<span class="co"># TCP 状态追踪</span>
+tcpdump -i any <span class="st">'tcp[tcpflags] &amp; (tcp-syn|tcp-fin) != 0'</span>
+
+<span class="co"># 调试 TLS: 用 ssldump 解密 (需要私钥或 SSLKEYLOGFILE)</span>
+SSLKEYLOGFILE=keys.log ./myapp
+tcpdump -i eth0 -w capture.pcap port <span class="nu">443</span></code></pre>
+<hr>
+
+<h2 id="ch03">第 3 章 · 脚本自动化</h2>
+<pre><code><span class="co">#!/bin/bash</span>
+<span class="co"># 生产级 Bash 脚本模板</span>
+<span class="kw">set</span> -euo pipefail          <span class="co"># 任何命令失败/未定义变量/管道失败都退出</span>
+<span class="kw">IFS</span>=$<span class="st">'\n\t'</span>
+
+<span class="co"># 日志函数</span>
+<span class="fu">log_info</span>()  { echo -e <span class="st">"\033[32m[INFO]\033[0m  $(date +'%T') $*"</span>; }
+<span class="fu">log_error</span>() { echo -e <span class="st">"\033[31m[ERROR]\033[0m $(date +'%T') $*"</span> <span class="op">&gt;&amp;</span><span class="nu">2</span>; }
+<span class="fu">log_warn</span>()  { echo -e <span class="st">"\033[33m[WARN]\033[0m  $(date +'%T') $*"</span>; }
+
+<span class="co"># 健康检查 + 重试</span>
+<span class="fu">wait_for_port</span>() {
+    <span class="kw">local</span> host=<span class="st">"$1"</span> port=<span class="st">"$2"</span> timeout=<span class="st">"${3:-30}"</span>
+    <span class="kw">for</span> <span class="kw">i</span> <span class="kw">in</span> $(seq <span class="op">1</span> <span class="st">"$timeout"</span>); <span class="kw">do</span>
+        nc -z <span class="st">"$host"</span> <span class="st">"$port"</span> <span class="op">&amp;&amp;</span> <span class="kw">return</span> <span class="nu">0</span>
+        sleep <span class="nu">1</span>
+    <span class="kw">done</span>
+    <span class="kw">return</span> <span class="nu">1</span>
+}</code></pre>
+<hr>
+
+<h2 id="ch04">第 4 章 · 容器原理与 Docker</h2>
+<h3>4.1 容器 = 隔离 + 限制 + 镜像</h3>
+<pre><code>
+Docker 三大基石分解：
+
+1. Namespace (7 种隔离)：
+   - PID:   容器内 ps aux 只看到自己
+   - NET:   独立的网卡、IP、路由表、iptables
+   - MNT:   独立的根文件系统
+   - UTS:   独立的 hostname
+   - IPC:   独立的 System V IPC (信号量/共享内存)
+   - USER:  容器内 uid 0 ≠ 宿主机 root
+   - CGROUP: 只读
+
+2. Cgroups v2 资源限制：
+   /sys/fs/cgroup/system.slice/docker-&lt;id&gt;.scope/
+   - memory.max (硬限制)  vs memory.high (软限制，先 throttle)
+   - cpu.max = "$QUOTA $PERIOD"  (例如 200000 1000000 = 0.2 CPU)
+   - io.max
+
+3. OverlayFS: 多个只读层 + 一个可写层
+   镜像: layer0(基础) → layer1(依赖) → layer2(应用代码)
+   容器: 上述所有层叠加 + 可写层(容器运行时修改)</code></pre>
+
+<h3>4.2 Dockerfile 最佳实践</h3>
+<pre><code><span class="co"># 1. 多阶段构建 (最终镜像不包含编译工具)</span>
+FROM golang:<span class="nu">1.22</span>-alpine AS builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=<span class="nu">0</span> go build -o /app
+
+FROM scratch       <span class="co"># 或 alpine:3.19</span>
+COPY --from=builder /app /app
+USER <span class="nu">1000</span>:<span class="nu">1000</span>       <span class="co"># ✅ 非 root 运行</span>
+EXPOSE <span class="nu">8080</span>
+ENTRYPOINT [<span class="st">"/app"</span>]
+
+<span class="co"># 2. 层缓存优化 (变化的层放最后)</span>
+<span class="co"># COPY 之前先 COPY 依赖清单 + 安装依赖 → 代码变化时依赖层缓存命中</span></code></pre>
+<hr>
+
+<h2 id="ch05">第 5 章 · Kubernetes 深度</h2>
+<h3>5.1 核心对象关系</h3>
+<pre><code>
+Cluster
+ └── Node (节点 / VM / 物理机)
+      ├── kubelet (节点代理)
+      ├── kube-proxy (iptables/IPVS Service 实现)
+      └── Pods
+           ├── Pause 容器 (共享 net/ipc namespace)
+           ├── 业务容器 1
+           └── 业务容器 2
+
+Deployment → ReplicaSet → Pod(s)
+Service → Endpoints → Pod IPs
+Ingress → Service(s)
+ConfigMap/Secret → Pod (env 或 volume 挂载)</code></pre>
+
+<h3>5.2 调度与资源</h3>
+<pre><code><span class="co"># Pod 资源声明</span>
+resources:
+  requests:    <span class="co"># 调度保证 (scheduler 据此找节点)</span>
+    cpu:    <span class="nu">500</span>m      <span class="co"># 0.5 核</span>
+    memory: <span class="nu">512</span>Mi
+  limits:      <span class="co"># 硬限制 (超过 → OOMKilled 或 CPU throttle)</span>
+    cpu:    <span class="nu">2000</span>m
+    memory: <span class="nu">1</span>Gi
+
+<span class="co"># QoS 等级 (自动分配，影响驱逐优先级)</span>
+<span class="co"># Guaranteed: requests == limits for CPU and memory</span>
+<span class="co"># Burstable:  requests &lt; limits</span>
+<span class="co"># BestEffort:  no requests/limits</span></code></pre>
+
+<h3>5.3 网络模型：CNI</h3>
+<pre><code>
+Kubernetes 网络要求：
+- 所有 Pod 可以在不经过 NAT 的情况下与其他 Pod 通信
+- 所有 Node 可以在不经过 NAT 的情况下与所有 Pod 通信
+- Pod 看到的自己的 IP 与其他 Pod 看到的一致
+
+常见 CNI 选型：
+Flannel:  简单 Overlay (VXLAN)，适合入门
+Calico:   BGP 路由 + NetworkPolicy，性能好，安全策略强
+Cilium:   eBPF 实现，性能最优，自带 Hubble 可观测性</code></pre>
+
+<h3>5.4 Helm —— K8s 的包管理器</h3>
+<pre><code><span class="co"># Chart 结构</span>
+mychart/
+  Chart.yaml          <span class="co"># 元数据</span>
+  values.yaml         <span class="co"># 默认值</span>
+  templates/
+    deployment.yaml   <span class="co"># {{ .Values.replicas }}</span>
+    service.yaml
+    _helpers.tpl      <span class="co"># 模板函数</span>
+
+<span class="co"># 常用命令</span>
+helm install myapp ./mychart -f prod-values.yaml
+helm upgrade myapp ./mychart --set image.tag=v<span class="nu">2</span>.<span class="nu">0</span>
+helm rollback myapp <span class="nu">1</span>
+helm template ./mychart -f values.yaml | kubectl diff -f -</code></pre>
+<div class="card warn"><h4>练习 5-1</h4><p>用 Minikube 或 Kind 搭一个本机 K8s 集群。部署一个 3 副本的 Nginx Deployment + LoadBalancer Service + Ingress。配置 HorizontalPodAutoscaler，用压测工具触发扩容。</p></div>
+<hr>
+
+<h2 id="ch06">第 6 章 · 服务网格 Istio</h2>
+<pre><code>
+Istio 架构 (Sidecar 模式)：
+每个 Pod 被注入一个 Envoy proxy sidecar 容器。
+应用程序的所有进出流量都经过 Envoy，从而在<strong>不修改应用代码</strong>的情况下实现：
+- 流量管理 (金丝雀发布、AB 测试)
+- 安全 (mTLS、认证、授权)
+- 可观测性 (Metrics, Tracing, Access Log)
+
+关键 CRD：
+- VirtualService: 路由规则 (匹配条件 → 目的地)
+- DestinationRule: 目标策略 (负载均衡、连接池、TLS)
+- Gateway: 网格入口 (类似 Ingress，功能更强)
+- PeerAuthentication: mTLS 策略
+
+分流规则示例：
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+spec:
+  http:
+  - match:
+    - headers:
+        end-user:
+          exact: internal
+    route:
+    - destination:
+        host: reviews
+        subset: v2          <span class="co"># 内部用户 → v2</span>
+  - route:
+    - destination:
+        host: reviews
+        subset: v1
+      weight: <span class="nu">90</span>        <span class="co"># 外部用户 90% → v1</span>
+    - destination:
+        host: reviews
+        subset: v2
+      weight: <span class="nu">10</span>        <span class="co"># 10% → v2</span></code></pre>
+<hr>
+
+<h2 id="ch07">第 7 章 · 监控体系 Prometheus</h2>
+<h3>7.1 四大黄金信号 (Google SRE)</h3>
+<table>
+<tr><th>信号</th><th>含义</th><th>典型指标</th></tr>
+<tr><td>延迟 Latency</td><td>请求耗时</td><td>p50, p90, p99 latency</td></tr>
+<tr><td>流量 Traffic</td><td>请求量</td><td>QPS / RPS</td></tr>
+<tr><td>错误 Errors</td><td>失败率</td><td>5xx / 4xx rate</td></tr>
+<tr><td>饱和度 Saturation</td><td>资源使用率</td><td>CPU, Memory, Goroutine count</td></tr>
+</table>
+
+<h3>7.2 PromQL 实战</h3>
+<pre><code><span class="co"># QPS (每秒请求数)</span>
+<span class="fu">rate</span>(http_requests_total[<span class="nu">5</span>m])
+
+<span class="co"># P99 延迟</span>
+<span class="fu">histogram_quantile</span>(<span class="nu">0.99</span>, <span class="fu">rate</span>(http_request_duration_seconds_bucket[<span class="nu">5</span>m]))
+
+<span class="co"># 错误率</span>
+<span class="fu">sum</span>(<span class="fu">rate</span>(http_requests_total{status<span class="op">=</span><span class="st">~"5.."</span>}[<span class="nu">5</span>m])) <span class="op">/</span> <span class="fu">sum</span>(<span class="fu">rate</span>(http_requests_total[<span class="nu">5</span>m]))
+
+<span class="co"># CPU 饱和度 (容器)</span>
+<span class="fu">rate</span>(container_cpu_usage_seconds_total{container<span class="op">=</span><span class="st">"myapp"</span>}[<span class="nu">5</span>m])
+<span class="op">/</span>
+container_spec_cpu_quota{container<span class="op">=</span><span class="st">"myapp"</span>} <span class="op">/</span> container_spec_cpu_period{container<span class="op">=</span><span class="st">"myapp"</span>}
+
+<span class="co"># 预测磁盘满的时间</span>
+<span class="fu">predict_linear</span>(node_filesystem_free_bytes[<span class="nu">1</span>h], <span class="nu">4</span> <span class="op">*</span> <span class="nu">3600</span>) <span class="op">&lt;</span> <span class="nu">0</span></code></pre>
+
+<h3>7.3 AlertManager 告警规则</h3>
+<pre><code><span class="co"># 告警分级：</span>
+<span class="co"># P0 (立即): 服务完全不可用 → 电话 + 短信</span>
+<span class="co"># P1 (5min): 错误率 &gt; 5%, P99 &gt; 1s → 即时通讯</span>
+<span class="co"># P2 (30min): 磁盘 80%, 内存 85% → 工单</span>
+<span class="co"># P3 (次日): 证书过期提醒 → 邮件</span>
+
+groups:
+- name: app
+  rules:
+  - alert: HighErrorRate
+    expr: <span class="fu">sum</span>(<span class="fu">rate</span>(http_requests_total{status<span class="op">=</span><span class="st">~"5.."</span>}[<span class="nu">5</span>m])) <span class="op">/</span> <span class="fu">sum</span>(<span class="fu">rate</span>(http_requests_total[<span class="nu">5</span>m])) <span class="op">&gt;</span> <span class="nu">0.05</span>
+    for: <span class="nu">5</span>m
+    labels: {severity: p1}
+    annotations: {summary: <span class="st">"5xx rate is {{ $value | humanizePercentage }}"</span>}</code></pre>
+<hr>
+
+<h2 id="ch08">第 8 章 · 日志与链路追踪</h2>
+<h3>8.1 OpenTelemetry 标准</h3>
+<pre><code>
+OTel 三大信号统一标准：
+- Traces:  请求链路追踪 (Trace → Span → Event)
+- Metrics: 指标 (Counter, Histogram, Gauge)
+- Logs:    日志 (与 Trace 关联: trace_id + span_id)
+
+为什么选 OTel？
+1. CNCF 孵化项目，行业标准
+2. 供应商中立 (不用锁定 Jaeger/Zipkin/X-Ray)
+3. 自动 Instrumentation (Java/Python/JS 自动注入)
+4. Collector 架构：接收 → 处理(批处理/过滤) → 导出到任意后端</code></pre>
+<hr>
+
+<h2 id="ch09">第 9 章 · CI/CD 流水线</h2>
+<h3>9.1 GitOps 工作流</h3>
+<pre><code>
+GitOps 核心循环：
+开发者 git push → CI 构建/测试 → 推送镜像 → 更新配置仓库
+→ ArgoCD/Flux 检测配置变化 → 自动同步到 K8s 集群
+
+与 Push 模式的对比：
+Push (传统 CD): CI 直接 kubectl apply → 需要集群凭证暴露给 CI
+GitOps (Pull):   集群内的 Agent 主动拉取配置 → 集群凭证不出集群
+
+ArgoCD Application：
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+spec:
+  source:
+    repoURL: https://github.com/myorg/app-config
+    path: overlays/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      prune: true        <span class="co"># 自动删除配置中移除的资源</span>
+      selfHeal: true     <span class="co"># 自动修复漂移</span></code></pre>
+
+<h3>9.2 渐进式交付</h3>
+<pre><code>
+金丝雀发布 (Canary)：
+v1 (90% traffic) → v2 (10% traffic)
+观察 10 分钟 → 无异常 → 逐步增加 v2 权重 → 100% v2
+Argo Rollouts 可声明式定义这个过程。
+
+蓝绿部署 (Blue/Green)：
+Blue (当前生产) + Green (新版本)
+测试 Green → 切换 Service 指向 Green → Blue 保留 N 分钟可回滚
+</code></pre>
+<hr>
+
+<h2 id="ch10">第 10 章 · IaC 基础设施即代码</h2>
+<pre><code>
+<span class="co"># Terraform 工作流</span>
+terraform init        <span class="co"># 初始化 provider 插件</span>
+terraform plan        <span class="co"># 干跑计划 (diff)</span>
+terraform apply       <span class="co"># 执行变更</span>
+
+<span class="co"># 生产级 Terraform 项目结构</span>
+environments/
+  production/
+    main.tf           <span class="co"># 调用 modules</span>
+    terraform.tfvars  <span class="co"># 生产环境配置值</span>
+    backend.tf        <span class="co"># 远程 state (S3/GCS + DynamoDB 锁)</span>
+  staging/
+    ...
+
+modules/
+  networking/         <span class="co"># VPC, Subnets, NAT</span>
+  kubernetes/         <span class="co"># EKS / GKE 集群</span>
+  database/           <span class="co"># RDS / Cloud SQL</span></code></pre>
+
+<div class="card tip"><h4>Terraform State 管理铁律</h4><ul>
+<li>永远用远程 backend (S3/GCS/Azure Storage + 状态锁)</li>
+<li>永远不要手动修改 state 文件</li>
+<li>敏感信息用 <code>sensitive = true</code> 标记或外部 secret store</li>
+<li>Drift Detection：定期 <code>terraform plan -detailed-exitcode</code> 检测配置漂移</li>
+</ul></div>
+<hr>
+
+<h2 id="ch11">第 11 章 · 灾备与高可用</h2>
+<h3>11.1 SLO / SLI / SLA</h3>
+<pre><code>
+SLI (Service Level Indicator): 实际测量值。 例：过去 30 天可用性 = 99.95%
+SLO (Service Level Objective): 内部目标。   例：可用性 &gt;= 99.9%
+SLA (Service Level Agreement): 对外承诺。   例：可用性 &lt; 99.5% → 赔钱
+
+Error Budget = 1 - SLO = 允许的「不可用」时长。
+SLO = 99.9% → Error Budget = 0.1% = 43 分钟/月
+Error Budget 用尽 → 冻结新功能发布 → 全力提升稳定性。</code></pre>
+
+<h3>11.2 容灾策略</h3>
+<table>
+<tr><th>等级</th><th>RTO</th><th>RPO</th><th>方案</th></tr>
+<tr><td>冷备</td><td>小时级</td><td>可能丢数据</td><td>定期备份 + 手动恢复</td></tr>
+<tr><td>温备</td><td>分钟级</td><td>秒-分钟级</td><td>异步复制 + 半自动切换</td></tr>
+<tr><td>热备</td><td>秒级</td><td>0-秒级</td><td>同步复制 + 自动故障转移</td></tr>
+<tr><td>多活</td><td>瞬时</td><td>0</td><td>多地同时服务 + 全局流量调度</td></tr>
+</table>
+<hr>
+
+<h2 id="ch12">第 12 章 · 安全加固与成本优化</h2>
+<h3>12.1 安全加固清单</h3>
+<pre><code>
+1. 最小权限 (Least Privilege)
+   - RBAC: 每个角色只给必要的权限
+   - Service Account: 每个应用独立的 SA，不要用 default
+   - NetworkPolicy: 默认 deny all，按需开放
+
+2. 镜像安全
+   - 不要用 :latest tag
+   - trivy / grype 扫描镜像漏洞
+   - 签名镜像 (cosign / Notary)
+
+3. Secret 管理
+   - ❌ 不要硬编码在代码/配置中
+   - ❌ 不要 base64 编码后当加密 (K8s Secret 默认仅 base64)
+   - ✅ 用外部 vault (Vault / AWS Secrets Manager / SealedSecrets)
+
+4. 运行时安全
+   - PodSecurityStandards (restricted)
+   - readOnlyRootFilesystem: true
+   - allowPrivilegeEscalation: false
+   - Falco / Tetragon 运行时异常检测</code></pre>
+
+<h3>12.2 FinOps 成本优化</h3>
+<pre><code>
+优化层级 (越往上收益越大)：
+
+1. 使用率优化
+   - Rightsizing: 根据实际使用调整 request/limit
+   - Spot/Preemptible 实例 (非关键任务)
+   - Autoscaling (HPA + Cluster Autoscaler + KEDA)
+
+2. 架构优化
+   - 选择合适的存储类型 (S3 Intelligent-Tiering 自动分层)
+   - CDN 缓存减少源站请求
+   - 数据压缩 + 合并小文件
+
+3. 组织优化
+   - 标签体系 (cost-center, team, env)
+   - 成本可见性 (Kubecost, AWS Cost Explorer)
+   - FinOps 循环：Inform → Optimize → Operate</code></pre>
+<hr>
+
+<h2 id="projects">项目路线图</h2>
+<div class="project-card"><h3>项目 1：Linux 性能诊断 Lab <span class="badge easy">入门</span></h3><p>搭建一个 Nginx + Python 后端 + PostgreSQL 的标准栈。人为制造 CPU 高负载、内存泄漏、磁盘 I/O 瓶颈，用 perf/ebpf/strace 定位根因。输出诊断报告。</p></div>
+<div class="project-card"><h3>项目 2：K8s 应用部署流水线 <span class="badge medium">进阶</span></h3><p>从零搭建：Dockerfile 多阶段构建 → GitHub Actions CI → 推送镜像 → ArgoCD 自动同步 K8s。实现 GitOps 完整闭环。</p></div>
+<div class="project-card"><h3>项目 3：可观测性平台搭建 <span class="badge medium">进阶</span></h3><p>部署 Prometheus + Grafana + Loki + Tempo (Grafana LGTM Stack)。为示例应用添加 RED 仪表盘、告警规则、日志检索、链路追踪。</p></div>
+<div class="project-card"><h3>项目 4：多集群管理 <span class="badge hard">高级</span></h3><p>用 Terraform 在不同云/区域创建 K8s 集群。配置 Istio 多集群服务网格实现跨地域流量管理。实现故障转移。</p></div>
+<div class="project-card"><h3>项目 5：零宕机迁移 <span class="badge expert">专家</span></h3><p>设计并执行一个生产环境跨云迁移方案：数据同步 → 流量切换 → 回滚预案。要求 RTO &lt; 30 秒，RPO = 0。</p></div>
+
+<div style="background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent);margin-top:0;">Infra 工程师的能力 = 自动化 × 可靠性 × 成本意识</h3>
+<p>推荐阅读：<strong>Google SRE Book</strong> (免费)、<strong>Systems Performance (Brendan Gregg)</strong>、<strong>Kubernetes in Action</strong>。</p></div>
+</main></body></html>

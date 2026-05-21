@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>计算机网络 · 从零到精通</title>
+<style>:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#c9d1d9;--t2:#8b949e;--accent:#58a6ff;--a2:#f78166;--green:#3fb950;--yellow:#d2991d;--red:#f85149;--purple:#a371f7;--code-bg:#1c2128;--sw:280px}*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;display:flex}#sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sw);background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:24px 16px;z-index:10}#sidebar h2{font-size:15px;color:var(--accent);margin-bottom:16px}#sidebar nav a{display:block;color:var(--t2);text-decoration:none;padding:4px 0;font-size:13px}#sidebar nav a:hover{color:var(--text)}#sidebar nav .pt{color:var(--a2);font-weight:700;font-size:13px;margin-top:18px;margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}#main{margin-left:var(--sw);padding:48px 64px;max-width:960px;width:100%}h1{font-size:2.4em;margin-bottom:8px;color:#fff}h1 sub{font-size:.5em;color:var(--t2);display:block;margin-top:4px}h2{font-size:1.6em;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px;margin-top:56px;margin-bottom:20px}h3{font-size:1.2em;color:var(--green);margin-top:36px;margin-bottom:12px}h4{font-size:1em;color:var(--yellow);margin-top:24px;margin-bottom:8px}p{margin-bottom:14px}ul,ol{margin:0 0 14px 24px}li{margin-bottom:6px}strong{color:#fff}em{color:var(--yellow);font-style:normal}code{background:var(--code-bg);padding:1px 6px;border-radius:4px;font-size:.9em;font-family:"SF Mono","Fira Code",monospace;color:var(--a2)}pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:16px 20px;overflow-x:auto;margin-bottom:18px;font-size:.88em;white-space:pre-wrap}pre code{background:none;padding:0;color:var(--text);font-size:inherit}.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin-bottom:16px}.card.warn{border-left:4px solid var(--yellow)}.card.tip{border-left:4px solid var(--green)}.card.danger{border-left:4px solid var(--red)}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-right:6px}.badge.easy{background:#1b3a22;color:var(--green)}.badge.medium{background:#3a2e0a;color:var(--yellow)}.badge.hard{background:#3a1a1a;color:var(--red)}.badge.expert{background:#2a1a3a;color:var(--purple)}.project-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px}.project-card h3{margin-top:0}table{width:100%;border-collapse:collapse;margin-bottom:18px}th,td{border:1px solid var(--border);padding:8px 12px;font-size:.9em}th{background:var(--surface);color:var(--accent)}hr{border:none;border-top:1px solid var(--border);margin:40px 0}@media(max-width:900px){#sidebar{display:none}#main{margin-left:0;padding:24px}}</style>
+</head>
+<body>
+<aside id="sidebar"><h2>计算机网络修炼手册</h2><nav>
+<a href="#intro">0. 导言：网络为什么是分层架构</a>
+<div class="pt">第一部分 · 基础与协议</div>
+<a href="#ch01">1. OSI &amp; TCP/IP 模型</a>
+<a href="#ch02">2. 物理层与数据链路层</a>
+<a href="#ch03">3. 网络层：IP 协议</a>
+<a href="#ch04">4. 路由协议</a>
+<a href="#ch05">5. 传输层：TCP</a>
+<a href="#ch06">6. 传输层：UDP &amp; QUIC</a>
+<a href="#ch07">7. 应用层：HTTP</a>
+<a href="#ch08">8. 应用层：DNS</a>
+<div class="pt">第二部分 · 进阶</div>
+<a href="#ch09">9. TLS &amp; 网络安全</a>
+<a href="#ch10">10. 网络性能与调优</a>
+<a href="#ch11">11. CDN &amp; 负载均衡</a>
+<a href="#ch12">12. Socket 编程实战</a>
+<a href="#ch13">13. 抓包分析：Wireshark 实战</a>
+<a href="#projects">项目路线图</a>
+</nav></aside>
+<main id="main">
+
+<h1 id="intro">计算机网络 · 从零到精通<sub>理解互联网的骨架</sub></h1>
+<div class="card tip"><h4>网络的核心问题是「可靠传输不可靠」</h4><p>物理层是不可靠的——数据帧会损坏、丢失、乱序。网络协议栈的每一层都在解决这个问题：<strong>链路层纠错→网络层路由→传输层可靠→应用层语义</strong>。理解每一层「解决了什么、没解决什么」是学网络唯一正确的心智模型。</p></div>
+
+<hr><h2 id="ch01">第 1 章 · OSI &amp; TCP/IP 模型</h2>
+<table>
+<tr><th>OSI 七层</th><th>TCP/IP 四层</th><th>协议举例</th><th>数据单元</th></tr>
+<tr><td>应用层</td><td rowspan="3">应用层</td><td>HTTP, DNS, SMTP</td><td>Message</td></tr>
+<tr><td>表示层</td><td>TLS, JPEG, ASCII</td><td>—</td></tr>
+<tr><td>会话层</td><td>Socket</td><td>—</td></tr>
+<tr><td>传输层</td><td>传输层</td><td>TCP, UDP, QUIC</td><td>Segment</td></tr>
+<tr><td>网络层</td><td>网络层</td><td>IP, ICMP, OSPF</td><td>Packet</td></tr>
+<tr><td>数据链路层</td><td rowspan="2">网络接口层</td><td>Ethernet, ARP</td><td>Frame</td></tr>
+<tr><td>物理层</td><td>双绞线, 光纤, Wi-Fi</td><td>Bit</td></tr>
+</table>
+
+<div class="card tip"><h4>封装与解封装</h4><p>应用层数据向下传递时，每层加一个头（header），到了对端再逐层剥离。这就像套娃——HTTP 报文被 TCP segment 包裹，TCP segment 被 IP packet 包裹，IP packet 被 Ethernet frame 包裹。</p></div>
+<hr>
+
+<h2 id="ch02">第 2 章 · 物理层与数据链路层</h2>
+<h3>2.1 MAC 地址与 ARP</h3>
+<pre><code>
+问题：已知目标 IP 地址，如何知道它的 MAC 地址？
+
+ARP 过程（同一子网内）：
+1. 主机 A 广播 ARP Request： "192.168.1.5 的 MAC 地址是什么？"
+2. 主机 B 单播 ARP Reply：  "是我，我的 MAC 是 aa:bb:cc:dd:ee:ff"
+3. 主机 A 将结果缓存到 ARP 表
+
+查看本机 ARP 表：
+arp -a     <span class="co"># 或 ip neigh show</span></code></pre>
+
+<h3>2.2 交换机 vs 路由器 vs 集线器</h3>
+<table>
+<tr><th>设备</th><th>工作层</th><th>转发依据</th><th>隔离冲突域</th><th>隔离广播域</th></tr>
+<tr><td>集线器 (Hub)</td><td>物理层</td><td>向所有端口广播</td><td>否</td><td>否</td></tr>
+<tr><td>交换机 (Switch)</td><td>链路层</td><td>MAC 地址表</td><td>是</td><td>否</td></tr>
+<tr><td>路由器 (Router)</td><td>网络层</td><td>IP 路由表</td><td>是</td><td>是</td></tr>
+</table>
+
+<h3>2.3 VLAN</h3>
+<p>VLAN（虚拟局域网）把一个物理交换机划分为多个逻辑子网。不同 VLAN 之间即使连在同一台交换机上也无法直接通信（需要路由器）。<br>
+实现：以太网帧中插入 4 字节 <strong>802.1Q 标签</strong>，携带 VLAN ID。</p>
+<hr>
+
+<h2 id="ch03">第 3 章 · 网络层：IP 协议</h2>
+<h3>3.1 IPv4 地址与子网划分</h3>
+<pre><code>
+IP 地址 = 网络号 + 主机号
+子网掩码决定分界线在哪。
+
+192.168.1.100/24  =  192.168.1.0 (网络号) + 0.0.0.100 (主机号)
+子网掩码: 255.255.255.0  (前 24 位 = 网络号)
+
+CIDR (无类域间路由)：192.168.0.0/22 表示前 22 位是网络号。
+该子网包含 2^(32-22) = 1024 个地址，可用 1022 个。</code></pre>
+
+<h3>3.2 NAT (网络地址转换)</h3>
+<pre><code>
+私有地址 (RFC 1918):
+- 10.0.0.0/8
+- 172.16.0.0/12
+- 192.168.0.0/16
+
+家庭网络：
+你的手机 (192.168.1.5) → 路由器 (192.168.1.1 + 公网IP 203.0.113.5) → 互联网
+
+NAT 转换过程：
+192.168.1.5:45678 → 203.0.113.5:54321 (路由器记录映射)
+     ← 响应到达 203.0.113.5:54321 → 路由器查表 → 转发到 192.168.1.5:45678</code></pre>
+
+<h3>3.3 IPv6</h3>
+<pre><code>
+IPv6 地址：128 位，通常写成 8 组 4 位十六进制数。
+2001:0db8:85a3:0000:0000:8a2e:0370:7334
+简写：2001:db8:85a3::8a2e:370:7334  (连续的 0 块用 :: 代替，只能用一次)
+
+关键改进：
+- 地址空间 2^128（每粒沙子一个 IP）
+- 原生支持 IPSec
+- 无广播，用组播替代
+- SLAAC (无状态自动配置)
+- 简化头部（固定 40 字节）</code></pre>
+<hr>
+
+<h2 id="ch04">第 4 章 · 路由协议</h2>
+<h3>4.1 路由分类</h3>
+<table>
+<tr><th>类型</th><th>协议</th><th>算法</th><th>范围</th></tr>
+<tr><td>IGP (内部网关协议)</td><td>RIP</td><td>距离向量</td><td>小型网络</td></tr>
+<tr><td>IGP</td><td>OSPF</td><td>链路状态 (Dijkstra)</td><td>企业网</td></tr>
+<tr><td>EGP (外部网关协议)</td><td>BGP</td><td>路径向量 (AS-PATH)</td><td>互联网骨干</td></tr>
+</table>
+
+<h3>4.2 BGP —— 互联网的路由协议</h3>
+<pre><code>BGP 不是选「最快」的路径，而是选「符合策略」的路径。
+
+BGP 选路优先级（简化）：
+1. 最高 Local Preference（本地优先级，控制出口流量）
+2. 最短 AS-PATH（经过的自制系统数最少）
+3. 最低 MED（Multi-Exit Discriminator，控制入口流量）
+4. eBGP 路由优先于 iBGP
+5. 最低 IGP metric 到下一跳
+
+互联网由 ~70000 个 AS（自治系统）通过 BGP 互联组成。</code></pre>
+<hr>
+
+<h2 id="ch05">第 5 章 · 传输层：TCP</h2>
+<div class="card tip"><h4>TCP 的三大核心机制</h4><ol><li><strong>可靠传输</strong>：序列号 + 确认 + 超时重传</li><li><strong>流量控制</strong>：滑动窗口（接收方通知发送方自己还能收多少）</li><li><strong>拥塞控制</strong>：发送方根据网络状况动态调整发送速率</li></ol></div>
+
+<h3>5.1 三次握手</h3>
+<pre><code>
+客户端                                      服务器
+   │ ------ SYN, seq=x ----------------→  │  (SYN_SENT → SYN_RCVD)
+   │ ←--- SYN+ACK, seq=y, ack=x+1 ---- │
+   │ ------ ACK, ack=y+1 -------------→  │  (ESTABLISHED)
+   │                                      │
+   状态变化: CLOSED → SYN_SENT → ESTABLISHED
+
+为什么是三次不是两次？
+防止过期的 SYN 到达服务器后建立无效连接。
+如果只有两次握手，服务器收到过期 SYN 就会进入 ESTABLISHED，浪费资源。</code></pre>
+
+<h3>5.2 四次挥手</h3>
+<pre><code>
+客户端                                      服务器
+   │ ------ FIN, seq=x ---------------→  │  (主动关闭)
+   │ ←--- ACK, ack=x+1 -------------- │  (半关闭：服务器可能还有数据要发)
+   │                                      │  ... 服务器处理剩余数据 ...
+   │ ←--- FIN, seq=y ---------------   │  (服务器也关闭)
+   │ ------ ACK, ack=y+1 -------------→  │
+   │ (TIME_WAIT: 2MSL ≈ 60s)            │
+
+TIME_WAIT 为什么等 2MSL？
+1. 确保最后的 ACK 到达（丢包则服务器重发 FIN）
+2. 让旧连接的残留报文在网络中消失</code></pre>
+
+<h3>5.3 TCP 拥塞控制</h3>
+<table>
+<tr><th>算法</th><th>阶段</th><th>行为</th></tr>
+<tr><td>慢启动 (Slow Start)</td><td>连接初始/超时后</td><td>cwnd 从 1 开始，每 RTT 翻倍，指数增长</td></tr>
+<tr><td>拥塞避免 (Congestion Avoidance)</td><td>cwnd ≥ ssthresh</td><td>每 RTT cwnd += 1，线性增长</td></tr>
+<tr><td>快速重传 (Fast Retransmit)</td><td>收到 3 个重复 ACK</td><td>不等超时就重传丢失的包</td></tr>
+<tr><td>快速恢复 (Fast Recovery)</td><td>快速重传后</td><td>ssthresh = cwnd/2，cwnd = ssthresh，进入拥塞避免</td></tr>
+</table>
+
+<pre><code>BBR (Bottleneck Bandwidth and RTT)：Google 提出的新拥塞控制算法。
+不依赖丢包信号，而是探测 BDP (带宽延迟积)。
+在有一定丢包率的链路上（如 Wi-Fi），BBR 远优于 CUBIC。</code></pre>
+<hr>
+
+<h2 id="ch06">第 6 章 · 传输层：UDP &amp; QUIC</h2>
+<h3>6.1 UDP 的特点</h3>
+<ul><li>无连接：不需要握手</li><li>不可靠：不保证送达、不保证顺序</li><li>面向报文：保留应用层的报文边界</li><li>头部仅 8 字节：源端口 + 目的端口 + 长度 + 校验和</li></ul>
+
+<h3>6.2 QUIC (Quick UDP Internet Connections)</h3>
+<pre><code>QUIC = 基于 UDP 实现的类 TCP 可靠传输 + TLS 1.3 加密
+HTTP/3 运行在 QUIC 之上。
+
+关键改进：
+1. 0-RTT 握手（重连时无需等待）
+2. 无队头阻塞（TCP 丢包阻塞整个流，QUIC 只阻塞该 Stream）
+3. 连接迁移（Wi-Fi → 蜂窝网络切换时连接不中断）
+4. 前向纠错 (FEC)
+5. 所有包都加密（包括元数据）</code></pre>
+<hr>
+
+<h2 id="ch07">第 7 章 · 应用层：HTTP</h2>
+<h3>7.1 HTTP 版本演进</h3>
+<table>
+<tr><th>版本</th><th>连接</th><th>特点</th></tr>
+<tr><td>HTTP/1.0</td><td>每次请求新建连接</td><td>简单但慢</td></tr>
+<tr><td>HTTP/1.1</td><td>Keep-Alive 持久连接</td><td>队头阻塞（管道化几乎没用）</td></tr>
+<tr><td>HTTP/2</td><td>多路复用 (Stream)</td><td>TCP 层仍有队头阻塞</td></tr>
+<tr><td>HTTP/3</td><td>基于 QUIC</td><td>彻底解决队头阻塞</td></tr>
+</table>
+
+<h3>7.2 HTTP 请求/响应</h3>
+<pre><code>
+POST /api/users HTTP/1.1
+Host: example.com
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOi...
+Accept-Encoding: gzip, br
+
+{"name": "Alice", "email": "alice@example.com"}
+
+———————————————————————————
+
+HTTP/1.1 201 Created
+Content-Type: application/json
+Location: /api/users/42
+
+{"id": 42, "name": "Alice"}</code></pre>
+
+<h3>7.3 REST API 设计</h3>
+<ul>
+<li>GET /users —— 列表（分页：?page=1&size=20）</li>
+<li>GET /users/42 —— 单个资源</li>
+<li>POST /users —— 创建</li>
+<li>PUT /users/42 —— 全量更新</li>
+<li>PATCH /users/42 —— 部分更新</li>
+<li>DELETE /users/42 —— 删除</li>
+<li>状态码：200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 409 Conflict, 500 Internal Server Error</li>
+</ul>
+<hr>
+
+<h2 id="ch08">第 8 章 · DNS</h2>
+<pre><code>
+DNS 解析过程（递归 + 迭代）：
+浏览器 → 本地 DNS 缓存 → hosts 文件 → 递归查询 ISP DNS 服务器
+                                                │
+                   ISP DNS ──→ 根域名服务器 (.): "去问 .com 的 NS"
+                   ISP DNS ──→ .com TLD 服务器:   "去问 example.com 的 NS"
+                   ISP DNS ──→ example.com 权威DNS: "IP = 93.184.216.34"
+
+DNS 记录类型：
+- A     : 域名 → IPv4
+- AAAA  : 域名 → IPv6
+- CNAME : 别名 → 规范名
+- MX    : 邮件服务器
+- NS    : 权威 DNS 服务器
+- TXT   : 任意文本（SPF/DKIM 认证）</code></pre>
+<hr>
+
+<h2 id="ch09">第 9 章 · TLS &amp; 网络安全</h2>
+<h3>9.1 TLS 1.3 握手</h3>
+<pre><code>
+客户端                          服务器
+  │ ClientHello                  │
+  │ (支持的密码套件 + key_share)  │
+  │                            ServerHello
+  │                            (选定的套件 + key_share + 证书 + 签名)
+  │ ←────────────────────────── │
+  │                            [服务器已可以加密]
+  │ (验证证书 + 计算密钥)        │
+  │ Finished (加密的) ──────→   │
+  │                            [客户端已可以加密]
+  │ ←── Finished (加密的) ──── │
+
+TLS 1.3 比 1.2 快：1-RTT（1.2 需要 2-RTT），且移除了不安全的算法。</code></pre>
+
+<h3>9.2 HTTPS 证书链</h3>
+<pre><code>
+Root CA (预装在操作系统中，自签名)
+  └── Intermediate CA (由 Root CA 签发)
+        └── 网站证书 (由 Intermediate CA 签发，SAN 字段含域名)
+
+浏览器验证链：网站证书 → 中间 CA → Root CA → 信任锚</code></pre>
+
+<h3>9.3 常见网络攻击</h3>
+<table>
+<tr><th>攻击</th><th>描述</th><th>防御</th></tr>
+<tr><td>DDoS</td><td>大量流量淹没服务器</td><td>CDN、anycast、限流</td></tr>
+<tr><td>DNS 劫持</td><td>篡改 DNS 响应</td><td>DNSSEC、DoH/DoT</td></tr>
+<tr><td>中间人 (MITM)</td><td>拦截并篡改通信</td><td>TLS + 证书固定 (Certificate Pinning)</td></tr>
+<tr><td>CSRF</td><td>跨站请求伪造</td><td>CSRF Token、SameSite Cookie</td></tr>
+<tr><td>XSS</td><td>注入脚本到页面</td><td>输出编码、CSP</td></tr>
+</table>
+<hr>
+
+<h2 id="ch10">第 10 章 · 网络性能与调优</h2>
+<pre><code><span class="co"># Linux 内核网络参数调优</span>
+
+<span class="co"># TCP 缓冲区 (影响吞吐量)</span>
+sysctl -w net.core.rmem_max=<span class="nu">16777216</span>
+sysctl -w net.core.wmem_max=<span class="nu">16777216</span>
+
+<span class="co"># 启用 TCP Fast Open (TFO) —— 减少 1-RTT</span>
+sysctl -w net.ipv4.tcp_fastopen=<span class="nu">3</span>
+
+<span class="co"># 启用 BBR 拥塞控制</span>
+sysctl -w net.core.default_qdisc=fq
+sysctl -w net.ipv4.tcp_congestion_control=bbr
+
+<span class="co"># TIME_WAIT 连接复用</span>
+sysctl -w net.ipv4.tcp_tw_reuse=<span class="nu">1</span>
+
+<span class="co"># 增加文件描述符上限</span>
+ulimit -n <span class="nu">65535</span></code></pre>
+
+<div class="card warn"><h4>练习 10-1</h4><p>用 <code>iperf3</code> 在两台机器间测带宽。对比默认参数和调优后的吞吐量差异。分别在有丢包（用 <code>tc</code> 模拟 1%/5% 丢包）的情况下测试 CUBIC vs BBR。</p></div>
+<hr>
+
+<h2 id="ch11">第 11 章 · CDN &amp; 负载均衡</h2>
+<h3>11.1 负载均衡</h3>
+<table>
+<tr><th>层级</th><th>实现</th><th>依据</th></tr>
+<tr><td>L4 (传输层)</td><td>LVS (IPVS)、HAProxy (tcp mode)</td><td>IP + Port，用 hash/round-robin 转发</td></tr>
+<tr><td>L7 (应用层)</td><td>Nginx、HAProxy (http mode)、Envoy</td><td>HTTP header/path/cookie 路由</td></tr>
+</table>
+
+<h3>11.2 CDN 原理</h3>
+<pre><code>
+CDN = 把内容缓存到离用户最近的边缘节点。
+
+关键技术：
+1. DNS 调度：根据用户 IP 返回最近的 CDN 节点
+2. 缓存策略：源站设置 Cache-Control / CDN 自定义规则
+3. 回源：缓存 miss → 向源站拉取（有条件回源 If-Modified-Since）
+4. 预热 / 刷新：主动推内容到边 / 强制过期缓存</code></pre>
+<hr>
+
+<h2 id="ch12">第 12 章 · Socket 编程实战</h2>
+<pre><code><span class="co">// C: TCP Echo Server</span>
+<span class="pp">#include</span> <span class="st">&lt;sys/socket.h&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;netinet/in.h&gt;</span>
+<span class="pp">#include</span> <span class="st">&lt;unistd.h&gt;</span>
+
+<span class="dt">int</span> fd = <span class="fu">socket</span>(AF_INET, SOCK_STREAM, <span class="nu">0</span>);
+<span class="kw">struct</span> sockaddr_in addr = {AF_INET, <span class="fu">htons</span>(<span class="nu">8080</span>), <span class="fu">htonl</span>(INADDR_ANY)};
+<span class="fu">bind</span>(fd, (<span class="kw">struct</span> sockaddr<span class="op">*</span>)<span class="op">&amp;</span>addr, <span class="kw">sizeof</span>(addr));
+<span class="fu">listen</span>(fd, <span class="nu">5</span>);
+
+<span class="kw">while</span> (<span class="nu">1</span>) {
+    <span class="dt">int</span> client = <span class="fu">accept</span>(fd, <span class="cn">NULL</span>, <span class="cn">NULL</span>);
+    <span class="dt">char</span> buf[<span class="nu">4096</span>];
+    <span class="dt">ssize_t</span> n = <span class="fu">recv</span>(client, buf, <span class="kw">sizeof</span>(buf), <span class="nu">0</span>);
+    <span class="fu">send</span>(client, buf, n, <span class="nu">0</span>);
+    <span class="fu">close</span>(client);
+}</code></pre>
+<hr>
+
+<h2 id="ch13">第 13 章 · Wireshark 抓包分析</h2>
+<pre><code><span class="co"># 抓取到文件</span>
+tcpdump -i eth0 -w capture.pcap port <span class="nu">443</span>
+
+<span class="co"># Wireshark 过滤器（常用）</span>
+ip.addr == <span class="nu">192.168</span>.<span class="nu">1.1</span>     <span class="co"># 按 IP 过滤</span>
+tcp.port == <span class="nu">443</span>             <span class="co"># 按端口过滤</span>
+http.request                 <span class="co"># 只看 HTTP 请求</span>
+tls.handshake.type == <span class="nu">1</span>     <span class="co"># TLS ClientHello</span>
+tcp.analysis.flags           <span class="co"># TCP 异常标记（重传、Dup ACK）</span>
+
+<span class="co"># Wireshark 统计功能：</span>
+<span class="co"># Statistics → Flow Graph → 看 TCP 交互流程</span>
+<span class="co"># Statistics → IO Graph → 吞吐量随时间变化</span></code></pre>
+
+<div class="card warn"><h4>练习 13-1</h4><p>用 Wireshark 抓一次完整的 HTTPS 访问（浏览器访问 https://example.com）。找出：TCP 三次握手、TLS 握手、HTTP 请求/响应、TLS 加密数据、TCP 四次挥手。标记每个包的协议和方向。</p></div>
+<hr>
+
+<h2 id="projects">项目路线图</h2>
+
+<div class="project-card"><h3>项目 1：TCP Chat Room <span class="badge easy">入门</span></h3><p>基于 Socket 的多客户端聊天室。服务端用 epoll 管理所有连接。支持昵称、私聊、广播。这是理解 TCP 和 I/O 多路复用的最佳练习。</p></div>
+
+<div class="project-card"><h3>项目 2：HTTP Proxy <span class="badge medium">进阶</span></h3><p>实现一个 HTTP 正向代理。功能：CONNECT 隧道（HTTPS）、缓存、黑名单过滤。Bonus：支持 Basic Auth 鉴权。</p></div>
+
+<div class="project-card"><h3>项目 3：DNS Server <span class="badge medium">进阶</span></h3><p>实现一个递归 DNS 解析器。从根 DNS 开始逐级查询，支持 A/AAAA/CNAME/MX 记录。实现 DNS 缓存（TTL 过期）。</p></div>
+
+<div class="project-card"><h3>项目 4：TCP 协议栈（用户态）<span class="badge expert">专家</span></h3><p>在用户态实现一个简化的 TCP 协议栈。支持三次握手、滑动窗口、超时重传、拥塞控制。运行在 TUN/TAP 虚拟网卡上。这是彻底理解 TCP 的唯一方式。</p></div>
+
+<div style="background:var(--surface);border:2px solid var(--accent);border-radius:12px;padding:28px;margin:40px 0;text-align:center;">
+<h3 style="color:var(--accent);margin-top:0;">学习网络的最好方式：抓包</h3>
+<p>每学一个协议，就用 Wireshark 抓一次包。看到数据包在线上真实的样子，远比看十遍教材理解得深。</p>
+<p>推荐：<strong>《TCP/IP 详解 卷一》</strong> + Wireshark + 自己写协议栈。</p>
+</div>
+
+</main></body></html>
